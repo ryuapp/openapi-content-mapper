@@ -1,0 +1,89 @@
+openapi: 3.1.0
+info: {title: Text responses, version: '1'}
+paths:
+  /literal:
+    get:
+      responses:
+        '200':
+          description: Status
+          content:
+            text/plain:
+              schema: {type: string, enum: [ok, ng]}
+        '400':
+          description: Error
+          content:
+            text/plain:
+              schema: {const: bad}
+  /constant:
+    get:
+      responses:
+        '200':
+          description: Ready
+          content:
+            text/plain:
+              schema: {const: ready}
+  /ranges:
+    get:
+      responses:
+        '200':
+          description: Exact
+          content:
+            text/plain:
+              schema: {const: exact}
+        2XX:
+          description: Other successes
+          content:
+            text/plain:
+              schema: {const: accepted}
+        default:
+          description: Fallback
+          content:
+            text/plain:
+              schema: {const: unexpected}
+  /mixed:
+    get:
+      responses:
+        '200':
+          description: Multiple representations
+          content:
+            text/plain:
+              schema: {const: ok}
+            application/json:
+              schema: {type: object, required: [ok], properties: {ok: {type: boolean}}}
+  /text-formats:
+    get:
+      responses:
+        '200':
+          description: Text representations
+          content:
+            'Text/Plain; charset=utf-8':
+              schema: {const: plain}
+            text/csv:
+              schema: {const: csv}
+  /unknown:
+    get:
+      responses:
+        '200':
+          description: Unspecified text
+          content:
+            text/plain:
+              schema: true
+  /non-string:
+    get:
+      responses:
+        '200':
+          description: A serialized number
+          content:
+            text/plain:
+              schema: {type: integer}
+  /empty:
+    get:
+      responses:
+        '204': {description: No content}
+    head:
+      responses:
+        '200':
+          description: Headers only
+          content:
+            text/plain:
+              schema: {const: ready}

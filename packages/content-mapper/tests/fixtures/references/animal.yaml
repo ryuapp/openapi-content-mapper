@@ -1,0 +1,14 @@
+Animal:
+  oneOf:
+    - $ref: '#/Cat'
+    - $ref: './dog.yaml#/Dog'
+  discriminator:
+    propertyName: kind
+    mapping:
+      feline: '#/Cat'
+      canine: './dog.yaml#/Dog'
+Cat:
+  type: object
+  required: [lives]
+  properties:
+    lives: {type: integer}

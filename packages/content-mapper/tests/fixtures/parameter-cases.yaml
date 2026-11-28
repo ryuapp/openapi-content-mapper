@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info: {title: Parameter cases, version: '1'}
+paths:
+  /search/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+      - {name: mode, in: query, schema: {type: string}}
+      - {name: token, in: cookie, required: true, schema: {type: string}}
+    get:
+      operationId: search
+      parameters:
+        - {name: mode, in: query, required: true, schema: {type: string, enum: [exact, fuzzy]}}
+        - {name: limit, in: query, schema: {type: integer}}
+        - {name: active, in: query, schema: {type: boolean}}
+        - {name: tags, in: query, schema: {type: array, items: {type: string}}}
+        - {name: X-Request-ID, in: header, required: true, schema: {type: string}}
+        - {name: session, in: cookie, schema: {type: string}}
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Result'}
+        '400':
+          description: Invalid
+          content:
+            application/problem+json:
+              schema: {$ref: '#/components/schemas/Problem'}
+        default: {description: Other error}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Result'}
+      responses:
+        '201': {description: Created, content: {application/json: {schema: {$ref: '#/components/schemas/Result'}}}}
+        '204': {description: Empty}
+components:
+  schemas:
+    Result:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: integer}
+        name: {type: string}
+        score: {type: [number, 'null']}
+    Problem:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        status: {type: integer}

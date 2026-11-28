@@ -1,0 +1,42 @@
+openapi: 3.2.0
+info: {title: Reused discriminator mappings, version: '1'}
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      required: [id, kind]
+      properties:
+        id: {type: string}
+        kind: {type: string, readOnly: true}
+      discriminator:
+        propertyName: kind
+        defaultMapping: '#/components/schemas/Fallback'
+        mapping: &mapping
+          alpha: '#/components/schemas/Alpha'
+          also-alpha: '#/components/schemas/AlphaAlias'
+          beta: '#/components/schemas/Beta'
+          fallback: '#/components/schemas/Fallback'
+    Alpha:
+      type: object
+      allOf: [{$ref: '#/components/schemas/Base'}]
+      properties:
+        kind: {type: string, readOnly: true}
+    AlphaAlias: {$ref: '#/components/schemas/Alpha'}
+    Beta:
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    Fallback:
+      allOf: [{$ref: '#/components/schemas/Base'}]
+      properties:
+        kind: {type: string}
+    Unmapped:
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    Union:
+      oneOf:
+        - {$ref: '#/components/schemas/Alpha'}
+        - {$ref: '#/components/schemas/Beta'}
+        - {$ref: '#/components/schemas/Fallback'}
+      discriminator:
+        propertyName: other
+        defaultMapping: '#/components/schemas/Fallback'
+        mapping: *mapping

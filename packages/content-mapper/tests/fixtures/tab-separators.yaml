@@ -1,0 +1,20 @@
+openapi:	3.1.0
+info:
+  title:	Tabs
+  version:	1.0.0
+paths:
+  /tabs:
+    get:
+      responses:
+        200:
+          description:	OK
+          content:
+            application/json:
+              schema:
+                type:	object
+                properties:
+                  name:	{type:	string, enum:	[cat,
+                    dog	# comment
+                  ]}
+                required:
+                  -	name

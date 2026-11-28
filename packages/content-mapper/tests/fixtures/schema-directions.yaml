@@ -1,0 +1,94 @@
+openapi: 3.1.0
+info: {title: Directional schema types, version: '1'}
+paths:
+  /users:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/User'}
+      responses:
+        '200':
+          description: User
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/User'}
+  /composed:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Composed'}
+      responses:
+        '200':
+          description: Composed
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Composed'}
+  /upload:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: {$ref: '#/components/schemas/Upload'}
+      responses:
+        '200':
+          description: Upload
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Upload'}
+  /upload-json:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Upload'}
+      responses:
+        '204': {description: Accepted}
+components:
+  schemas:
+    ServerId: {type: string, readOnly: true}
+    Secret: {type: string, writeOnly: true}
+    User:
+      type: object
+      required: [id, name, password]
+      properties:
+        id: {$ref: '#/components/schemas/ServerId'}
+        name: {type: string}
+        password: {$ref: '#/components/schemas/Secret'}
+        profile: {$ref: '#/components/schemas/Profile'}
+        children: {type: array, items: {$ref: '#/components/schemas/User'}}
+        byName: {type: object, additionalProperties: {$ref: '#/components/schemas/User'}}
+        pair: {type: array, prefixItems: [{$ref: '#/components/schemas/User'}, {type: integer}]}
+    Profile:
+      type: object
+      required: [createdAt, token]
+      properties:
+        createdAt: {type: string, readOnly: true}
+        token: {type: string, writeOnly: true}
+        enabled: {type: boolean, default: false}
+    Composed:
+      allOf:
+        - {$ref: '#/components/schemas/User'}
+        - type: object
+          required: [trace, key]
+          properties:
+            trace: {type: string, readOnly: true}
+            key: {type: string, writeOnly: true}
+    Binary: {type: string, format: binary}
+    Encoded: {type: string, contentEncoding: base64, contentMediaType: image/png}
+    Upload:
+      type: object
+      required: [file, raw, encoded]
+      properties:
+        id: {type: string, readOnly: true}
+        file: {$ref: '#/components/schemas/Binary'}
+        raw: {contentMediaType: image/png}
+        encoded: {$ref: '#/components/schemas/Encoded'}
+        files: {type: array, items: {$ref: '#/components/schemas/Binary'}}
+        optionalFile: {type: [string, 'null'], format: binary}
+        mixedFile: {type: [string, integer, 'null'], format: binary}

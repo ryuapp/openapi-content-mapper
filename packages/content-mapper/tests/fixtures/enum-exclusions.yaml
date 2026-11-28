@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: { title: Finite enum exclusions, version: '1' }
+paths: {}
+components:
+  schemas:
+    Values:
+      enum: [red, blue, 1, '1', false, null]
+    Direct:
+      enum: [red, blue, 1, '1', false, null]
+      not: {enum: [blue, 1, null]}
+    Numeric:
+      enum: [1, 2, 2.5]
+      not: {type: integer, enum: [2]}
+    WideFilter:
+      type: string
+      not: {enum: [blue, red]}
+    ReferencedIntersection:
+      allOf:
+        - $ref: '#/components/schemas/Values'
+        - allOf:
+            - $ref: '#/components/schemas/WideFilter'
+            - not: {const: '1'}
+    ReferenceSibling:
+      $ref: '#/components/schemas/Values'
+      not: {enum: [blue, null]}
+    Empty:
+      enum: [red, blue]
+      not: {$ref: '#/components/schemas/Colors'}
+    Colors:
+      enum: [red, blue]
+    Alternative:
+      anyOf:
+        - enum: [red]
+          not: {enum: [red]}
+        - enum: [red, blue]
+    Unmatched:
+      enum: [red, blue]
+      not: {enum: [red], pattern: '^b'}

@@ -1,0 +1,18 @@
+openapi: 3.2.0
+info: {title: SIMD scanning boundaries, version: '1'}
+paths: {}
+components:
+  schemas:
+    Boundaries:
+      type: object
+      required: [quoted, escaped, doubled, flow, literal]
+      properties:
+        quoted: {const: "abcdefghijklmno# [not a collection]: value"} # actual comment
+        escaped: {const: "abcdefghijklmno\"quoted\"\\tail"}
+        doubled: {const: 'abcdefghijklmno''single quote # value'}
+        flow:
+          enum: ["abcdefghijklmno,still one value", {"abcdefghijklmnop": "qrstuvwxyz"}]
+        literal:
+          const: |-
+            abcdefghijklmnop# [literal]: value
+            第二行😀

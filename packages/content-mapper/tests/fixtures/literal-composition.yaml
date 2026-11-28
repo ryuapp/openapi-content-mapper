@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info: {title: Literal composition constraints, version: '1'}
+paths:
+  /literal:
+    get:
+      parameters:
+        - name: mode
+          in: query
+          required: true
+          schema: {$ref: '#/components/schemas/EnumAnyOf'}
+      responses:
+        '200': {description: Constant payload, content: {application/json: {schema: {$ref: '#/components/schemas/ConstObject'}}}}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: {$ref: '#/components/schemas/EnumAnyOf'}
+      responses:
+        '200': {description: Exact string, content: {application/json: {schema: {$ref: '#/components/schemas/ConstString'}}}}
+components:
+  schemas:
+    EnumAnyOf:
+      type: string
+      enum: [red, blue]
+      anyOf: [{type: string}, {type: integer}]
+    EnumAllOf:
+      type: string
+      enum: [red, blue]
+      allOf: [{type: string}]
+    EnumOneOf:
+      type: string
+      enum: [red, blue]
+      oneOf: [{type: string}, {type: integer}]
+    ConstString:
+      type: string
+      const: fixed
+      anyOf: [{type: string}, {type: integer}]
+    ConstObject:
+      type: object
+      const: {kind: fixed, count: 1}
+      anyOf:
+        - {type: object, required: [kind], properties: {kind: {type: string}}}
+        - {type: array, items: {type: string}}
+    ConstArray:
+      type: array
+      const: [1, two]
+      allOf: [{type: array}]
+    EmptyString: {type: string, maxLength: 0}
+    NullableEmptyString: {type: [string, 'null'], maxLength: 0}
+    ImpossibleString: {type: string, minLength: 1, maxLength: 0}
+    ShortString: {type: string, maxLength: 1}
+    StringOrNumber: {type: [string, number]}
+    EmptyStringOrNumber: {$ref: '#/components/schemas/StringOrNumber', maxLength: 0}
+    UntypedLength: {maxLength: 0}
+    EmptyLiteralFromEnum: {enum: ['', full, 1], maxLength: 0}
+    ImpossibleConst: {const: full, maxLength: 0}
+    EmptyIntersection:
+      maxLength: 0
+      allOf: [{type: string}]
+    EmptyReferenceIntersection:
+      allOf: [{$ref: '#/components/schemas/StringOrNumber', maxLength: 0}]
+    ExclusiveEmpty:
+      oneOf:
+        - {type: string, maxLength: 0}
+        - {enum: ['', full]}
+    EmptyOrMode:
+      oneOf:
+        - {type: string, maxLength: 0}
+        - {type: string, enum: [fast, slow]}

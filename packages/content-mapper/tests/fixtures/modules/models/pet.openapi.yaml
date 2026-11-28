@@ -1,0 +1,41 @@
+# Names and properties belong to this file. 猫🐱
+Pet:
+  type: object
+  required: [name, address]
+  properties:
+    name: {type: string}
+    metadata: {}
+    address: {$ref: '../shared/address.openapi.yaml#/Address'}
+    friend: {$ref: '#/Pet'}
+Pets:
+  type: array
+  items: {$ref: '#/Pet'}
+PetResponse:
+  description: Pet
+  headers:
+    X-Meta: {$ref: '../shared/address.openapi.yaml#/Meta'}
+  content:
+    application/json:
+      schema: {$ref: '#/Pet'}
+PetBody:
+  required: true
+  content:
+    application/json:
+      schema: {$ref: '#/Pet'}
+PetFilter:
+  name: filter
+  in: query
+  schema:
+    type: object
+    required: [category]
+    properties:
+      category: {type: string}
+Defaults:
+  type: object
+  properties:
+    mode: {type: string, default: cat}
+DefaultsBody:
+  required: true
+  content:
+    application/json:
+      schema: {$ref: '#/Defaults'}

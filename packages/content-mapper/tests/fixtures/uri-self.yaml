@@ -1,0 +1,21 @@
+openapi: 3.2.0
+$self: https://spec.example.test/api/main
+info: {title: Registered canonical URI references, version: '1'}
+paths:
+  /event:
+    post:
+      requestBody: {$ref: 'shared#/components/requestBodies/Payload'}
+      responses:
+        '200':
+          description: Event
+          content:
+            application/json:
+              schema: {$ref: schemas/event}
+  /record:
+    get:
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema: {$ref: 'shared#/components/schemas/Record'}

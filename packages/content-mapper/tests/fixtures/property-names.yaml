@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: { title: Finite property names, version: '1' }
+paths: {}
+components:
+  schemas:
+    Codes:
+      type: string
+      enum: [USD, EUR]
+    Alias:
+      $ref: '#/components/schemas/Codes'
+    Settings:
+      type: object
+      propertyNames: {$ref: '#/components/schemas/Alias'}
+      additionalProperties: {type: boolean}
+    Mixed:
+      type: object
+      propertyNames: {enum: [USD, 1, null]}
+    Declared:
+      type: object
+      propertyNames: {$ref: '#/components/schemas/Codes'}
+      properties:
+        USD: {type: string}
+        ZZZ: {type: boolean}
+      additionalProperties: {type: number}
+      required: [USD]
+    Impossible:
+      type: object
+      propertyNames: {$ref: '#/components/schemas/Codes'}
+      required: [ZZZ]
+    Recursive:
+      type: object
+      propertyNames: {$ref: '#/components/schemas/Codes'}
+      additionalProperties: {$ref: '#/components/schemas/Recursive'}
+    NoStringNames:
+      type: object
+      propertyNames: {enum: [0, null]}
+    ImplicitObject:
+      propertyNames: {$ref: '#/components/schemas/Codes'}

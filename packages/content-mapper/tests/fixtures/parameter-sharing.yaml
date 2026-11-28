@@ -1,0 +1,73 @@
+openapi: 3.2.0
+info: {title: Shared inherited parameters, version: '1'}
+paths:
+  /pets/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+      - {name: search, in: query, schema: {type: string}}
+    get:
+      operationId: getPet
+      responses: {'204': {description: Empty}}
+    post:
+      parameters: []
+      responses: {'204': {description: Empty}}
+    put:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      responses: {'204': {description: Empty}}
+    additionalOperations:
+      COPY:
+        responses: {'204': {description: Empty}}
+  /shared/{id}:
+    $ref: '#/components/pathItems/Shared'
+  /selector:
+    parameters:
+      - name: select
+        in: querystring
+        required: true
+        content:
+          application/json:
+            schema: {type: string}
+    get:
+      responses: {'204': {description: Empty}}
+  /empty-operation/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+    get: {}
+  '/batch(ids={ids})':
+    parameters:
+      - {$ref: '#/components/parameters/BatchIds'}
+    get:
+      parameters:
+        - name: options
+          in: query
+          content:
+            application/json:
+              schema: {type: object, properties: {limit: {type: integer}}}
+      responses: {'204': {description: Empty}}
+  '/pets/"quoted🐾/{id}':
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    get:
+      responses: {'204': {description: Empty}}
+components:
+  parameters:
+    BatchIds:
+      name: ids
+      in: path
+      required: true
+      content:
+        application/json:
+          schema: {type: array, items: {type: string}}
+  pathItems:
+    Shared:
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      get:
+        responses: {'204': {description: Empty}}
+webhooks:
+  petUpdated:
+    parameters:
+      - {name: event, in: query, required: true, schema: {const: updated}}
+    post:
+      responses: {'204': {description: Empty}}

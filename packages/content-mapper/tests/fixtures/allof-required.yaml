@@ -1,0 +1,146 @@
+openapi: 3.1.0
+info: {title: Required intersection properties, version: '1'}
+paths:
+  /records:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Directional'}
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Directional'}
+components:
+  schemas:
+    Fields:
+      type: object
+      properties:
+        name: {type: string}
+        count: {type: integer}
+        other: {type: boolean}
+    RequiredName:
+      type: object
+      required: [name]
+    OpenRequired:
+      type: object
+      properties:
+        transactionIds: {type: array, items: {type: string}}
+      required: [streamIds]
+    DictionaryRequired:
+      type: object
+      additionalProperties: {type: integer}
+      required: [count]
+    ClosedRequired:
+      type: object
+      additionalProperties: false
+      required: [id]
+    Alias: {$ref: '#/components/schemas/RequiredName'}
+    Referenced:
+      allOf:
+        - {$ref: '#/components/schemas/Fields'}
+        - {$ref: '#/components/schemas/Alias'}
+    Inline:
+      allOf:
+        - type: object
+          properties:
+            name: {type: string}
+        - type: object
+          required: [name]
+    RequiredFromOpenBranch:
+      allOf:
+        - type: object
+          properties:
+            name: {type: string}
+        - type: object
+          additionalProperties: true
+          required: [name]
+    OwnProperties:
+      type: object
+      properties:
+        name: {type: string}
+      allOf:
+        - {$ref: '#/components/schemas/RequiredName'}
+    PageBase:
+      type: object
+      required: [items, next]
+      properties:
+        total: {type: integer}
+    Page:
+      allOf:
+        - {$ref: '#/components/schemas/PageBase'}
+        - type: object
+          properties:
+            items: {type: array, items: {type: string}}
+            next: {type: [string, 'null']}
+    Nested:
+      allOf:
+        - {$ref: '#/components/schemas/Fields'}
+        - allOf:
+            - {$ref: '#/components/schemas/RequiredName'}
+            - required: [count]
+    Nullable:
+      allOf:
+        - type: [object, 'null']
+          properties:
+            name: {type: string}
+        - required: [name]
+    Choice:
+      allOf:
+        - oneOf:
+            - type: object
+              properties:
+                name: {type: string}
+                kind: {const: a}
+              required: [kind]
+            - type: object
+              properties:
+                name: {type: number}
+                kind: {const: b}
+              required: [kind]
+        - required: [name]
+    BranchLocal:
+      allOf:
+        - {$ref: '#/components/schemas/Fields'}
+        - anyOf:
+            - required: [name]
+            - required: [count]
+    Reading:
+      type: object
+      required: [unit]
+      properties:
+        unit: {type: string}
+        value: {type: number}
+    RecordedReading:
+      type: object
+      required: [value]
+      allOf:
+        - {$ref: '#/components/schemas/Reading'}
+    DraftReading:
+      allOf:
+        - {$ref: '#/components/schemas/Reading'}
+    TemperatureReading:
+      oneOf:
+        - {$ref: '#/components/schemas/Reading'}
+      discriminator:
+        propertyName: unit
+        mapping: {celsius: '#/components/schemas/Reading'}
+    Directional:
+      allOf:
+        - type: object
+          properties:
+            name: {type: string}
+            id: {type: string, readOnly: true}
+            secret: {type: string, writeOnly: true}
+        - type: object
+          required: [name, id, secret]
+    Recursive:
+      allOf:
+        - type: object
+          properties:
+            name: {type: string}
+            next: {$ref: '#/components/schemas/Recursive'}
+        - required: [name]

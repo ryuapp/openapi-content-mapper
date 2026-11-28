@@ -1,0 +1,33 @@
+name: Setup
+description: Set up Node.js, pnpm and Zig with mise, then install dependencies with Vite+.
+
+inputs:
+  cache:
+    description: Enable tool, dependency and Zig build caches.
+    required: false
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - uses: jdx/mise-action@v5.3.0
+      with:
+        cache: ${{ inputs.cache }}
+        cache_key: "{{default}}-node-${{ env.MISE_NODE_VERSION || 'pinned' }}"
+    - uses: voidzero-dev/setup-vp@v1.22.0
+      with:
+        node-manager: false
+        package-manager: false
+        cache: ${{ inputs.cache }}
+        run-install: false
+    - name: Install dependencies
+      shell: bash
+      run: vp install --frozen-lockfile
+    - name: Cache Zig build
+      if: inputs.cache == 'true'
+      uses: actions/cache@v6.1.0
+      with:
+        path: packages/content-mapper/.zig-cache
+        key: zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock') }}-${{ hashFiles('packages/content-mapper/vite.config.ts', 'packages/content-mapper/src/**') }}
+        restore-keys: |
+          zig-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('mise.toml', 'mise.lock') }}-

@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info: {title: Quoted punctuation and cached block separators, version: '1'}
+paths: {}
+components:
+  schemas:
+    Block:
+      type: object
+      required: ['a,b:#', plain]
+      properties:
+        'a,b:#': {type: string, const: 'it''s [literal] # text: ok'}
+        plain:
+          type: string
+          const: don't hide 'quotes' # a comment containing [{"'
+    Flow:
+      type: object
+      required: [quoted, folded]
+      properties:
+        quoted: {type: string, const: "a \"quote\" # [x] {y}: z"}
+        folded:
+          type: string
+          const: 'first
+            second: # [] {}'
+    Folded:
+      type: string
+      const: >-
+        [literal] # text: one
+        {literal} # text: two
+    Compact:
+      type: object
+      required: [query]
+      properties:
+        query:
+          type: array
+          items: {type: string}
+      example:
+        - &entry 'a,b:#': 'x''y # []:'
+          plain: don't 'hide' # comment
+        - *entry

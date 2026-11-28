@@ -1,0 +1,96 @@
+openapi: 3.1.0
+info: {title: Discriminator inheritance, version: '1'}
+paths:
+  /animals:
+    get:
+      operationId: listInheritedAnimals
+      responses:
+        '200':
+          description: Animal variants
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  oneOf:
+                    - {$ref: '#/components/schemas/Cat'}
+                    - {$ref: '#/components/schemas/Dog'}
+  /kitten:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Kitten'}
+      responses:
+        '200':
+          description: Kitten
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Kitten'}
+  /inline:
+    get:
+      responses:
+        '200':
+          description: Inline base
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/InlineDerived'}
+components:
+  schemas:
+    Animal:
+      type: object
+      required: [id, kind]
+      properties:
+        id: {type: string, readOnly: true}
+        kind: {type: string}
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: '#/components/schemas/Cat'
+          feline: '#/components/schemas/Cat'
+          kitten: '#/components/schemas/Kitten'
+    Cat:
+      allOf:
+        - {$ref: '#/components/schemas/Animal'}
+        - type: object
+          required: [meows]
+          properties:
+            meows: {type: boolean}
+    Dog:
+      allOf:
+        - {$ref: '#/components/schemas/Animal'}
+        - type: object
+          required: [barks]
+          properties:
+            barks: {type: boolean}
+    Kitten:
+      allOf:
+        - {$ref: '#/components/schemas/Cat'}
+        - type: object
+          required: [age]
+          properties:
+            age: {type: integer}
+    InlineDerived:
+      allOf:
+        - type: object
+          required: [tag, value]
+          properties:
+            tag: {type: string}
+            value: {type: integer}
+          discriminator: {propertyName: tag}
+        - type: object
+          required: [name]
+          properties:
+            name: {type: string}
+    RequiredDerived:
+      required: [label]
+      allOf:
+        - {$ref: '#/components/schemas/OptionalBase'}
+        - {type: object, properties: {note: {type: string}}}
+    OptionalBase:
+      type: object
+      properties:
+        label: {type: string}
+        type: {type: string}
+      discriminator: {propertyName: type}

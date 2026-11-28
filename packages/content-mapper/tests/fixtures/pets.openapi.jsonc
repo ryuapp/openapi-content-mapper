@@ -1,0 +1,51 @@
+// Comments and trailing commas are accepted in .openapi.jsonc schemas.
+{
+  "openapi": "3.1.0",
+  "info": { "title": "JSONC pets", "version": "1" },
+  "paths": {
+    "/pets/{id}": {
+      "get": {
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } },
+        ],
+        "responses": {
+          "200": {
+            "description": "A pet",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/Pet" } },
+            },
+          },
+          "404": {
+            "description": "Missing pet",
+            "content": {
+              "application/json": { "schema": { "type": "string", "const": "not found" } },
+            },
+          },
+        },
+      },
+    },
+  },
+  "components": {
+    "schemas": {
+      /* 猫🐾: comment markers inside strings remain literal text. */
+      "Pet": {
+        "type": "object",
+        "required": ["id", "name", "link",],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string", "const": "猫🐾" },
+          "link": { "type": "string", "const": "https://example.com/*pet*/" },
+          "age": { "type": ["integer", "null",] },
+        },
+      },
+      "UniqueIds": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "integer",
+          "oneOf": [{ "const": 0 }, { "const": 1 }],
+        },
+      },
+    },
+  },
+} // EOF

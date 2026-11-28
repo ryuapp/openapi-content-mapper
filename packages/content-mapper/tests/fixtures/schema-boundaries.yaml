@@ -1,0 +1,108 @@
+openapi: 3.1.0
+info: {title: Schema metadata and intersection constraints, version: '1'}
+paths:
+  /input:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Input'}
+      responses:
+        '200':
+          description: Input
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Input'}
+components:
+  schemas:
+    Base:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+    Open: {type: object}
+    Closed: {type: object, additionalProperties: false}
+    InlineOpen:
+      allOf: [{$ref: '#/components/schemas/Base'}, {type: object}]
+    ReferencedOpen:
+      allOf: [{$ref: '#/components/schemas/Base'}, {$ref: '#/components/schemas/Open'}]
+    OpenAlias: {$ref: '#/components/schemas/Open'}
+    AliasedOpen:
+      allOf: [{$ref: '#/components/schemas/Base'}, {$ref: '#/components/schemas/OpenAlias'}]
+    ClosedSibling:
+      allOf:
+        - {$ref: '#/components/schemas/Base'}
+        - {$ref: '#/components/schemas/Open', additionalProperties: false}
+    ClosedAlias: {$ref: '#/components/schemas/Open', additionalProperties: false}
+    AliasedClosure:
+      allOf: [{$ref: '#/components/schemas/Base'}, {$ref: '#/components/schemas/ClosedAlias'}]
+    ClosedIntersection:
+      allOf: [{$ref: '#/components/schemas/Base'}, {$ref: '#/components/schemas/Closed'}]
+    ClosedParent:
+      type: object
+      additionalProperties: false
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    FalseIntersection:
+      allOf: [{$ref: '#/components/schemas/Base'}, false]
+    NullableIntersection:
+      allOf:
+        - {type: [object, 'null']}
+        - {type: [object, 'null'], required: [id], properties: {id: {type: string}}}
+    NullableOpen: {type: [object, 'null']}
+    ClosedNullableSibling: {$ref: '#/components/schemas/NullableOpen', additionalProperties: false}
+    NullableTypes:
+      allOf:
+        - {$ref: '#/components/schemas/NullableOpen'}
+        - {type: [object, 'null'], required: [id], properties: {id: {type: string}}}
+    NestedEmpty:
+      allOf:
+        - {$ref: '#/components/schemas/Base'}
+        - {type: object, required: [empty], properties: {empty: {type: object}}}
+    Confirmation:
+      type: object
+      required: [kind]
+      properties:
+        kind: {enum: [external, redirect]}
+      discriminator:
+        propertyName: kind
+        mapping: {external: '#/components/schemas/External'}
+    External:
+      allOf: [{$ref: '#/components/schemas/Confirmation'}, {type: object}]
+    Input:
+      type: object
+      required: [name]
+      properties:
+        name: {$ref: '#/components/schemas/Input/$defs/Name'}
+        node: {$ref: '#/components/schemas/Input/$defs/Node'}
+      $defs:
+        Name: {type: string}
+        Node:
+          type: object
+          properties:
+            next: {$ref: '#/components/schemas/Input/$defs/Node'}
+    WithMetadata:
+      $ref: '#/components/schemas/Base'
+      $defs:
+        Extra: {type: boolean}
+    WithRequiredMetadata:
+      $ref: '#/components/schemas/Base'
+      required: [id]
+      $defs:
+        Extra: {type: boolean}
+    UnconstrainedMetadata:
+      $defs:
+        Extra: {type: boolean}
+    MetadataIntersection:
+      allOf:
+        - {$ref: '#/components/schemas/Base'}
+        - type: object
+          $defs:
+            Extra: {type: boolean}
+    DataProperty:
+      type: object
+      required: [$defs]
+      properties:
+        $defs: {type: string}
+      $defs:
+        Extra: {type: boolean}

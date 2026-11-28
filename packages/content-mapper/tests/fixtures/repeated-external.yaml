@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: {title: Repeated references, version: '1'}
+paths:
+  /alpha:
+    get:
+      responses:
+        '200':
+          description: First use
+          content:
+            application/json:
+              schema: {$ref: './references/user.yaml#category'}
+  /beta:
+    get:
+      responses:
+        '200':
+          description: Second use
+          content:
+            application/json:
+              schema: {$ref: './references/user.yaml#category'}

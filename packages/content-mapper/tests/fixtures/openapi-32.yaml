@@ -1,0 +1,99 @@
+openapi: 3.2.0
+info: {title: OpenAPI 3.2 features, version: '1'}
+tags:
+  - {name: records, summary: Record operations, kind: nav}
+  - {name: search, parent: records}
+paths:
+  /records/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: string}}
+    query:
+      operationId: queryRecords
+      requestBody:
+        required: true
+        content: {application/json: {schema: {type: object, required: [limit], properties: {limit: {type: integer}}}}}
+      responses:
+        '200': {description: Records, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Record'}}}}}
+    additionalOperations:
+      COPY:
+        operationId: copyRecord
+        parameters:
+          - {name: Destination, in: header, required: true, schema: {type: string}}
+        responses:
+          '201': {description: Copied, content: {application/json: {schema: {$ref: '#/components/schemas/Record'}}}}
+      x-PROBE:
+        operationId: probeRecord
+        responses:
+          '204': {description: Probed}
+  /search:
+    get:
+      operationId: searchRecords
+      parameters:
+        - {$ref: '#/components/parameters/Filters'}
+      responses:
+        '200': {description: Found, content: {application/json: {schema: {type: integer}}}}
+  /json-search:
+    get:
+      parameters:
+        - name: ignored
+          in: querystring
+          content: {application/json: {schema: {type: object, required: [ids], properties: {ids: {type: array, items: {type: integer}}}}}}
+      responses:
+        '200': {description: Found, content: {application/json: {schema: {type: boolean}}}}
+  /events:
+    get:
+      responses:
+        '200':
+          description: Stream
+          content:
+            application/x-ndjson: {$ref: '#/components/mediaTypes/StreamAlias'}
+            text/event-stream: {itemSchema: {$ref: '#/components/schemas/Record'}}
+  /combined:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/jsonl:
+            schema: {type: array, items: {type: object, required: [id], properties: {id: {type: string}}}}
+            itemSchema: {type: object, required: [count], properties: {count: {type: integer}}}
+      responses:
+        '204': {description: Stored}
+  /plain:
+    post:
+      requestBody:
+        content: {text/plain: {$ref: '#/components/mediaTypes/Text'}}
+      responses:
+        '204': {description: Stored}
+components:
+  parameters:
+    Filters:
+      name: filters
+      in: querystring
+      required: true
+      content: {application/x-www-form-urlencoded: {$ref: '#/components/mediaTypes/Filters'}}
+  mediaTypes:
+    Text: {schema: {type: string}}
+    Filters:
+      schema: {type: object, required: [term], properties: {term: {type: string}, active: {type: boolean}}}
+    Stream: {itemSchema: {$ref: '#/components/schemas/Record'}}
+    StreamAlias: {$ref: '#/components/mediaTypes/Stream'}
+    Unknown: {}
+  schemas:
+    Record: {type: object, required: [id], properties: {id: {type: string}, note: {type: [string, 'null']}}}
+    Known: {type: object, required: [kind, value], properties: {kind: {const: known}, value: {type: integer}}}
+    Other: {type: object, required: [reason], properties: {kind: {type: string}, reason: {type: string}}}
+    Event:
+      oneOf: [{$ref: '#/components/schemas/Known'}, {$ref: '#/components/schemas/Other'}]
+      discriminator: {propertyName: kind, mapping: {known: '#/components/schemas/Known'}, defaultMapping: '#/components/schemas/Other'}
+    NamedFallback:
+      anyOf: [{$ref: '#/components/schemas/Known'}, {$ref: '#/components/schemas/Other'}]
+      discriminator: {propertyName: kind, defaultMapping: Other}
+webhooks:
+  changed:
+    additionalOperations:
+      NOTIFY:
+        operationId: recordChanged
+        requestBody:
+          content: {application/json: {schema: {$ref: '#/components/schemas/Record'}}}
+        responses:
+          '204': {description: Accepted}

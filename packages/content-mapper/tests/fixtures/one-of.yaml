@@ -1,0 +1,144 @@
+openapi: 3.1.0
+info: { title: Exclusive schema choices, version: '1' }
+paths: {}
+components:
+  schemas:
+    Finite:
+      oneOf:
+        - enum: [red, green]
+        - enum: [green, blue]
+        - const: blue
+    Boolean:
+      oneOf:
+        - type: boolean
+        - const: true
+    WithEnum:
+      enum: [red, green, blue]
+      oneOf:
+        - enum: [red, green]
+        - enum: [green, orange]
+    Required:
+      type: object
+      oneOf:
+        - required: [name]
+        - required: [score]
+    Object:
+      oneOf:
+        - type: object
+          required: [name]
+          properties:
+            name: { type: string }
+        - type: object
+          required: [score]
+          properties:
+            score: { type: number }
+    Repeated:
+      oneOf:
+        - $ref: '#/components/schemas/ObjectBranch'
+        - $ref: '#/components/schemas/ObjectBranch'
+    RepeatedArray:
+      oneOf:
+        - $ref: '#/components/schemas/TaggedArray'
+        - $ref: '#/components/schemas/TaggedArray'
+        - type: string
+    TaggedArray:
+      type: array
+      items:
+        $ref: '#/components/schemas/ObjectBranch'
+    ObjectBranch:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        active: { type: boolean }
+    Optional:
+      oneOf:
+        - type: object
+          required: [name]
+          properties:
+            name: { type: string }
+        - $ref: '#/components/schemas/ObjectBranch'
+    Inclusive:
+      anyOf:
+        - type: object
+          required: [name]
+          properties:
+            name: { type: string }
+        - type: object
+          required: [score]
+          properties:
+            score: { type: number }
+    DocumentSource:
+      type: object
+      additionalProperties: false
+      properties:
+        text: {type: string}
+        url: {type: string}
+      oneOf:
+        - type: object
+          required: [text]
+          properties:
+            text: {type: string}
+            url: {type: string}
+          not: {type: object, required: [url], properties: {url: {type: string}}}
+        - type: object
+          required: [url]
+          properties:
+            text: {type: string}
+            url: {type: string}
+          not: {type: object, required: [text], properties: {text: {type: string}}}
+    Summary:
+      type: object
+      required: [label]
+      properties:
+        label: {type: string}
+    AnnotatedSummary:
+      type: object
+      required: [label, detail]
+      properties:
+        label: {type: string}
+        detail: {type: string}
+    SummaryChoice:
+      oneOf:
+        - $ref: '#/components/schemas/Summary'
+        - $ref: '#/components/schemas/AnnotatedSummary'
+    ArrayChoice:
+      oneOf:
+        - type: string
+        - type: array
+          items: {type: string}
+        - type: array
+          items: {$ref: '#/components/schemas/Summary'}
+        - type: array
+          contains: {type: boolean}
+          items: {type: boolean}
+    ReferencedArrayChoice:
+      oneOf:
+        - $ref: '#/components/schemas/TextArray'
+        - type: array
+          items: {type: integer}
+    TextArray:
+      type: array
+      items: {type: string}
+    SingleEmptyArray:
+      oneOf:
+        - $ref: '#/components/schemas/TextArray'
+        - type: array
+          minItems: 1
+          items: {type: integer}
+        - type: array
+          contains: {type: boolean}
+          items: {type: boolean}
+    BoundedArrayChoice:
+      oneOf:
+        - type: array
+          maxItems: 0
+        - type: array
+          maxItems: 2
+          items: {type: integer}
+    RecursiveArrayChoice:
+      oneOf:
+        - type: array
+          items: {type: string}
+        - type: array
+          items: {$ref: '#/components/schemas/RecursiveArrayChoice'}

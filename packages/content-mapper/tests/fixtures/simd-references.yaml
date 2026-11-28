@@ -1,0 +1,17 @@
+openapi: 3.2.0
+info: {title: SIMD reference boundaries, version: '1'}
+paths: {}
+components:
+  schemas:
+    'abcdefghijklmnop/name~suffix': {const: slash-and-tilde}
+    'abcdefghijklmnop日本語😀': {const: unicode}
+    '':
+      type: object
+      properties:
+        '': {const: empty-token}
+    Encoded:
+      $ref: '#%2Fcomponents%2Fschemas%2Fabcdefghijklmnop~1name~0suffix'
+    Unicode:
+      $ref: '#/components/schemas/abcdefghijklmnop%E6%97%A5%E6%9C%AC%E8%AA%9E%F0%9F%98%80'
+    Empty:
+      $ref: '#/components/schemas//properties/'

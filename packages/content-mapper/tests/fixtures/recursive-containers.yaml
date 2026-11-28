@@ -1,0 +1,58 @@
+openapi: 3.1.0
+info: {title: 'Recursive arrays, dictionaries and tuples', version: '1'}
+paths:
+  /json:
+    get:
+      responses:
+        '200': {description: JSON value, content: {application/json: {schema: {$ref: '#/components/schemas/JsonValue'}}}}
+  /external:
+    get:
+      responses:
+        '200': {description: External recursive union, content: {application/json: {schema: {$ref: './references/recursive-value.yaml'}}}}
+components:
+  schemas:
+    JsonValue:
+      anyOf:
+        - {type: string}
+        - {type: number}
+        - {type: boolean}
+        - {type: 'null'}
+        - {type: array, items: {$ref: '#/components/schemas/JsonValue'}}
+        - {type: object, additionalProperties: {$ref: '#/components/schemas/JsonValue'}}
+    RecursiveTuple:
+      anyOf:
+        - {type: string}
+        - {type: array, prefixItems: [{$ref: '#/components/schemas/RecursiveTuple'}]}
+    MutualA:
+      anyOf:
+        - {type: string}
+        - {type: array, items: {$ref: '#/components/schemas/MutualB'}}
+    MutualB:
+      anyOf:
+        - {type: integer}
+        - {type: array, items: {$ref: '#/components/schemas/MutualA'}}
+    PatternValue:
+      anyOf:
+        - {type: string}
+        - type: object
+          patternProperties:
+            '^key': {$ref: '#/components/schemas/PatternValue'}
+    DeferredReference:
+      anyOf:
+        - {type: string}
+        - type: array
+          items:
+            oneOf:
+              - {$ref: '#/components/schemas/DeferredReference'}
+              - {$ref: '#/$defs/Leaf/oneOf/1'}
+    WithProperties:
+      anyOf:
+        - {type: string}
+        - type: object
+          required: [known]
+          properties:
+            known: {type: string}
+          additionalProperties: {$ref: '#/components/schemas/WithProperties'}
+$defs:
+  Leaf:
+    oneOf: [{type: string}, {type: integer}]

@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info: {title: Shared discriminator targets, version: '1'}
+paths:
+  /accounts:
+    get:
+      operationId: listAccounts
+      responses:
+        '200': {description: Account, content: {application/json: {schema: {$ref: '#/components/schemas/Account'}}}}
+  /public:
+    get:
+      responses:
+        '200': {description: Direct model reference, content: {application/json: {schema: {$ref: '#/components/schemas/Public'}}}}
+  /archives:
+    get:
+      responses:
+        '200': {description: Nested model reference, content: {application/json: {schema: {$ref: '#/components/schemas/Archive'}}}}
+  /content:
+    get:
+      responses:
+        '200': {description: Array or object, content: {application/json: {schema: {$ref: '#/components/schemas/Content'}}}}
+  /optional:
+    get:
+      responses:
+        '200': {description: Nullable discriminated object, content: {application/json: {schema: {$ref: '#/components/schemas/Optional'}}}}
+  /scalar:
+    get:
+      responses:
+        '200': {description: Primitive or object, content: {application/json: {schema: {$ref: '#/components/schemas/ScalarOrRecord'}}}}
+components:
+  schemas:
+    Account:
+      oneOf: [{$ref: '#/components/schemas/Public'}, {$ref: '#/components/schemas/Private'}]
+      discriminator:
+        propertyName: view
+        mapping: {public: '#/components/schemas/Public', guest: '#/components/schemas/Public', private: '#/components/schemas/Private'}
+    Public:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string, readOnly: true}
+        view: {type: string}
+        name: {type: string}
+    Private:
+      allOf:
+        - {type: object, required: [id], properties: {id: {type: string}}}
+        - {type: object, required: [secret], properties: {secret: {type: string}}}
+    Archive:
+      type: object
+      required: [owner, contributors]
+      properties:
+        owner: {$ref: '#/components/schemas/Public'}
+        contributors: {type: array, items: {$ref: '#/components/schemas/Private'}}
+    Directory: {type: array, items: {type: string}}
+    File: {type: object, required: [name], properties: {name: {type: string}}}
+    Content:
+      oneOf: [{$ref: '#/components/schemas/Directory'}, {$ref: '#/components/schemas/File'}]
+      discriminator: {propertyName: kind, mapping: {directory: '#/components/schemas/Directory', file: '#/components/schemas/File'}}
+    NullableRecord:
+      type: [object, 'null']
+      required: [value]
+      properties: {value: {type: integer}}
+    Optional:
+      oneOf: [{$ref: '#/components/schemas/NullableRecord'}]
+      discriminator: {propertyName: kind, mapping: {nullable: '#/components/schemas/NullableRecord'}}
+    Text: {type: string, enum: [first, second]}
+    ScalarOrRecord:
+      oneOf: [{$ref: '#/components/schemas/Text'}, {$ref: '#/components/schemas/File'}]
+      discriminator: {propertyName: kind, mapping: {text: '#/components/schemas/Text', file: '#/components/schemas/File'}}
+    ExampleData:
+      type: object
+      example:
+        oneOf: [{$ref: '#/components/schemas/Missing'}]
+        discriminator: {propertyName: ignored}

@@ -1,0 +1,11 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TypeScript language server navigates to YAML and JSONC and refreshes external references 1`] = `
+{
+  "kind": "markdown",
+  "value": "\`\`\`typescript
+(property) name: string
+\`\`\`
+The pet's display name.",
+}
+`;

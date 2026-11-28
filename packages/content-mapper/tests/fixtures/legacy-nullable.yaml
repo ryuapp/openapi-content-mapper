@@ -1,0 +1,190 @@
+openapi: 3.0.3
+info: {title: Legacy nullable schemas, version: '1'}
+paths:
+  /records:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Record'}
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Record'}
+  /result:
+    get:
+      responses:
+        '2XX':
+          description: Result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  value: {type: boolean, default: false, nullable: true}
+  /upload:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary, nullable: true}
+      responses:
+        '204': {description: Accepted}
+components:
+  schemas:
+    SpecialNumber:
+      type: string
+      nullable: true
+      enum: ['-INF', INF, NaN]
+    NullableScalarChoice:
+      oneOf:
+        - {type: number, format: double, nullable: true}
+        - {type: string, nullable: true}
+        - {$ref: '#/components/schemas/SpecialNumber'}
+    FiniteScalarChoice:
+      oneOf:
+        - {type: number, format: float, nullable: true}
+        - {type: string, nullable: true, enum: [null, INF, finite]}
+        - {$ref: '#/components/schemas/SpecialNumber'}
+    NullableEnumChoice:
+      oneOf:
+        - {type: string, nullable: true, enum: [finite, INF]}
+        - {type: string, nullable: true, enum: [null, INF]}
+    NullableArrayChoice:
+      oneOf:
+        - {type: string, nullable: true}
+        - {type: integer, nullable: true}
+        - {type: array, nullable: true, items: {type: string}}
+    NullableObjectOrString:
+      oneOf:
+        - {type: object, nullable: true}
+        - {type: string, nullable: true}
+    NullableDictionary:
+      type: object
+      nullable: true
+      additionalProperties:
+        type: object
+        nullable: true
+        oneOf:
+          - {$ref: '#/components/schemas/TextEntry'}
+          - {$ref: '#/components/schemas/NumberEntry'}
+        discriminator:
+          propertyName: kind
+          mapping:
+            text: '#/components/schemas/TextEntry'
+            number: '#/components/schemas/NumberEntry'
+    TextEntry:
+      type: object
+      nullable: true
+      required: [kind, value]
+      properties:
+        kind: {type: string, enum: [text]}
+        value: {type: string}
+    NumberEntry:
+      type: object
+      nullable: true
+      required: [kind, value]
+      properties:
+        kind: {type: string, enum: [number]}
+        value: {type: integer}
+    SingleNullChoice:
+      oneOf:
+        - {type: array, nullable: true, items: {type: string}}
+        - {type: string, nullable: true, enum: [text]}
+        - {type: boolean, nullable: true, allOf: [{type: boolean}]}
+    NullableExclusion:
+      type: object
+      required: [active]
+      properties:
+        active: { type: boolean }
+        count: { type: integer, nullable: true }
+      not:
+        anyOf:
+          - type: object
+            required: [count]
+            properties:
+              count: { type: integer }
+    NullableObjectExclusion:
+      type: object
+      properties:
+        options: { type: object, nullable: true }
+      not:
+        type: object
+        required: [options]
+        properties:
+          options: { type: object }
+    NullableNonemptyObjectExclusion:
+      type: object
+      properties:
+        options: { type: object, nullable: true }
+      not:
+        type: object
+        required: [options]
+        properties:
+          options: { type: object, minProperties: 1 }
+    NullableLargerObjectExclusion:
+      type: object
+      properties:
+        options: { type: object, nullable: true }
+      not:
+        type: object
+        required: [options]
+        properties:
+          options: { type: object, minProperties: 2 }
+    Text: {type: string, nullable: true}
+    Number: {type: number, nullable: true}
+    Enum: {type: string, enum: [active, inactive, null], nullable: true}
+    EnumWithoutNull: {type: string, enum: [active, inactive], nullable: true}
+    Array: {type: array, items: {type: integer}, nullable: true}
+    Alias: {$ref: '#/components/schemas/Text', nullable: true}
+    NonNullable: {type: string, nullable: false}
+    Record:
+      type: object
+      required: [id, name, secret]
+      properties:
+        id: {type: string, readOnly: true}
+        name: {type: string, nullable: true}
+        secret: {type: string, writeOnly: true}
+        next: {$ref: '#/components/schemas/Record', nullable: true}
+        children: {type: array, nullable: true, items: {$ref: '#/components/schemas/Record'}}
+    Open: {type: object, nullable: true}
+    Closed: {type: object, additionalProperties: false, nullable: true}
+    Intersection:
+      allOf:
+        - {$ref: '#/components/schemas/Open'}
+        - {type: object, nullable: true, required: [id], properties: {id: {type: string}}}
+    Choice:
+      nullable: true
+      oneOf: [{type: string}, {type: number}]
+    Wrapped:
+      nullable: true
+      allOf: [{$ref: '#/components/schemas/NonNullable'}]
+    Outcome:
+      type: string
+      nullable: true
+      allOf: [{type: string, enum: [success, failure]}]
+    NullableOutcome:
+      type: string
+      nullable: true
+      allOf: [{$ref: '#/components/schemas/Outcome'}, {$ref: '#/components/schemas/Text'}]
+    CommonOutcome:
+      allOf:
+        - {type: string, enum: [success, failure]}
+        - {type: string, enum: [success, cancelled]}
+    NullableObjectChoice:
+      type: object
+      nullable: true
+      anyOf: [{type: object, nullable: true}, {type: string}]
+    NullableEnumIntersection:
+      type: string
+      nullable: true
+      enum: [success, null]
+      allOf: [{type: string}]

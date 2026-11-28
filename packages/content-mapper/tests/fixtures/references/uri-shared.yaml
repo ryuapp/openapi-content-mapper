@@ -1,0 +1,22 @@
+openapi: 3.2.0
+$self: https://spec.example.test/api/shared
+info: {title: Shared canonical URI resources, version: '1'}
+components:
+  requestBodies:
+    Payload:
+      required: true
+      content:
+        application/json:
+          schema: {$ref: schemas/record}
+  schemas:
+    Record:
+      $id: schemas/record
+      type: object
+      required: [id, detail]
+      properties:
+        id: {type: string}
+        detail: {$ref: 'detail#common'}
+    Detail:
+      $id: schemas/detail
+      $anchor: common
+      type: integer

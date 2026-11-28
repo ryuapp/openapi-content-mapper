@@ -1,0 +1,8 @@
+definitions:
+  'name/with~tilde':
+    type: object
+    required: [message]
+    properties:
+      message: {type: string}
+  '猫 name':
+    type: integer

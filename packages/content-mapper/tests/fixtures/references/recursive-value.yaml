@@ -1,0 +1,3 @@
+anyOf:
+  - {type: string}
+  - {type: array, items: {$ref: '#'}}

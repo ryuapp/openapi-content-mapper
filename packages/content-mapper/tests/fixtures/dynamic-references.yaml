@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info: {title: Dynamic recursive resources, version: '1'}
+paths: {}
+components:
+  schemas:
+    Tree:
+      $id: https://example.test/tree
+      $dynamicAnchor: node
+      type: object
+      required: [data]
+      properties:
+        data: {type: string}
+        children: {type: array, items: {$dynamicRef: '#node'}}
+    Colored:
+      $id: https://example.test/colored
+      $dynamicAnchor: node
+      $ref: https://example.test/tree
+      type: object
+      required: [color]
+      properties:
+        color: {enum: [red, blue]}
+      unevaluatedProperties: false
+    Tagged:
+      $id: https://example.test/tagged
+      $dynamicAnchor: node
+      $ref: https://example.test/tree
+      type: object
+      required: [tag]
+      properties:
+        tag: {type: integer}
+    Fallback:
+      $dynamicRef: https://example.test/tree#node
+    Plain:
+      type: object
+      required: [name]
+      properties: {name: {type: string}}
+    StaticFallback:
+      $dynamicRef: '#/components/schemas/Plain'
+    StaticAnchor:
+      $anchor: static
+      type: string
+    StaticAnchorFallback:
+      $dynamicRef: '#static'
+    Both:
+      $ref: '#/components/schemas/Plain'
+      $dynamicRef: '#/components/schemas/Tree'

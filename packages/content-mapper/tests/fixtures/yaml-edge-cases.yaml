@@ -1,0 +1,56 @@
+%YAML 1.2
+---
+openapi: 3.1.0
+info:
+  title: 'It''s # an API: with punctuation'
+  version: '1'
+paths:
+  /quotes:
+    get:
+      operationId: getQuotes
+      description: 'It''s a description # not a comment' # actual comment
+      responses:
+        '200':
+          description: >-
+            A folded description
+            with another line.
+
+            A new paragraph.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/QuotedRecord'}
+components:
+  schemas:
+    QuotedRecord:
+      type: object
+      required: ['it''s: field', 'it''s, field', 'it''s # field']
+      properties:
+        'it''s: field': {type: string, enum: ['it''s # literal', 'it''s, literal', 'it''s: literal']}
+        'it''s, field': {type: string, const: 'it''s [literal]'}
+        'it''s # field': {type: string, const: 'it''s {literal}'}
+        continued:
+          type: string
+          const: 'first
+            second''s # literal'
+        emptyLiteral:
+          type: string
+          const: |
+
+        emptyFolded:
+          type: string
+          const: >
+
+        emptyKept:
+          type: string
+          const: |+
+
+        numericString: {type: string, const: !!str 001}
+        flagString: {type: string, const: !!str true}
+        escapes: {type: string, const: "\x41\u732b\U0001F431"}
+    MultiFlow:
+      enum: [
+        'it''s # literal', # actual comment
+        'it''s, literal',
+        'it''s: literal',
+      ]
+...

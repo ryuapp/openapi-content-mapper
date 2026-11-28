@@ -1,0 +1,71 @@
+openapi: 3.1.0
+info: {title: Maximum constraints, version: '1'}
+paths: {}
+components:
+  schemas:
+    Integers: {type: integer, minimum: -2, maximum: 2}
+    ExclusiveIntegers: {type: integer, minimum: -2, exclusiveMinimum: -1.5, maximum: 8, exclusiveMaximum: 2}
+    EightIntegers: {type: integer, minimum: 1, maximum: 8}
+    NineIntegers: {type: integer, minimum: 1, maximum: 9}
+    UpperOnly: {type: integer, maximum: 1}
+    Fractions: {type: number, minimum: 0, maximum: 1}
+    Singleton: {type: number, minimum: 0.25, maximum: 2.5e-1}
+    ImpossibleInteger: {type: integer, exclusiveMinimum: 0, exclusiveMaximum: 1}
+    ImpossibleNumber: {type: number, minimum: 1, exclusiveMaximum: 1}
+    PreciseEndpoint: {type: integer, minimum: 1.0000000000000000001, maximum: 4}
+    LiteralNumbers: {enum: [0, 0.5, 1, 2, text], exclusiveMaximum: 1}
+    ImpossibleString: {type: string, minLength: 3, maxLength: 2}
+    ShortStrings: {enum: ['', a, ab, '🌟', '🌟a', 1, null], minLength: 1, maxLength: 1}
+    PlainString: {type: string, maxLength: 1}
+    LongConstant: {const: '🌟a', maxLength: 1}
+    IntOrNull: {type: [integer, 'null'], minimum: 0, maximum: 1}
+    ArrayLimit: {maxItems: 2}
+    ArrayAllOf:
+      allOf:
+        - {type: array, items: {type: string}}
+        - {maxItems: 2}
+    ArrayLiterals: {enum: [[], [a, b], [a, b, c], text], maxItems: 2}
+    CountAllItems: {type: array, items: {type: string}, contains: true, maxContains: 2}
+    CountTypedItems: {type: array, items: {type: string}, contains: {type: string}, maxContains: 2}
+    ContainsLiterals:
+      enum: [[], [a, b], [a, a, b], [b], false]
+      contains: {const: a}
+      maxContains: 1
+    ImpossibleContains: {type: array, contains: {type: string}, maxContains: 0}
+    ClosedObject:
+      type: object
+      additionalProperties: false
+      required: [id]
+      maxProperties: 2
+      properties:
+        id: {type: integer}
+        left: {type: string}
+        right: {type: boolean}
+    Labels: {enum: [red, green, blue]}
+    FiniteDictionary:
+      type: object
+      propertyNames: {$ref: '#/components/schemas/Labels'}
+      additionalProperties: {type: string}
+      maxProperties: 1
+    SaturatedObject:
+      type: object
+      properties: {id: {type: string}, extra: {type: string}}
+      required: [id]
+      additionalProperties: true
+      maxProperties: 1
+    BaseObject:
+      type: object
+      properties: {id: {type: string}, extra: {type: string}}
+    OpenObject:
+      type: object
+      properties: {id: {type: string}, extra: {type: string}}
+      maxProperties: 1
+    Target:
+      type: object
+      oneOf:
+        - {type: object, maxProperties: 0}
+        - allOf: [{$ref: '#/components/schemas/BaseObject'}]
+          required: [id]
+          maxProperties: 1
+    ImpossibleObject: {type: object, minProperties: 3, maxProperties: 2}
+    ObjectLiterals: {enum: [{}, {a: 1}, {a: 1, b: 2}, false], maxProperties: 1}

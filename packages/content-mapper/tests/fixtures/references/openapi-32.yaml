@@ -1,0 +1,14 @@
+openapi: 3.2.0
+info: {title: External OpenAPI 3.2 components, version: '1'}
+components:
+  mediaTypes:
+    x-Stream: {itemSchema: {$ref: '#/components/schemas/Event'}}
+  schemas:
+    Known: {type: object, required: [kind, value], properties: {kind: {const: known}, value: {type: integer}}}
+    Other: {type: object, required: [reason], properties: {kind: {type: string}, reason: {type: string}}}
+    Event:
+      oneOf: [{$ref: '#/components/schemas/Known'}, {$ref: '#/components/schemas/Other'}]
+      discriminator: {propertyName: kind, mapping: {known: '#/components/schemas/Known'}, defaultMapping: './openapi-32.yaml#/components/schemas/Other'}
+    NamedEvent:
+      oneOf: [{$ref: '#/components/schemas/Known'}, {$ref: '#/components/schemas/Other'}]
+      discriminator: {propertyName: kind, mapping: {known: Known}, defaultMapping: Other}

@@ -1,0 +1,118 @@
+openapi: 3.1.0
+info: {title: Array length constraints, version: '1'}
+paths:
+  /batch:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: array, items: {type: string}, minItems: 1}
+      responses:
+        '200':
+          description: Accepted batch
+          content:
+            application/json:
+              schema: {type: array, items: {type: string}, minItems: 1, maxItems: 2}
+  /defaults:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Defaults'}
+      responses:
+        '200':
+          description: Records
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Defaults'}
+components:
+  schemas:
+    Open: {type: array, items: {type: string}}
+    AtLeastTwo: {type: array, items: {type: string}, minItems: 2}
+    AtMostTwo: {type: array, items: {type: string}, maxItems: 2}
+    AtMostThree: {type: array, items: {type: string}, maxItems: 3}
+    Range: {type: array, items: {type: string}, minItems: 1, maxItems: 2}
+    ExactlyTwo: {type: array, items: {type: string}, minItems: 2.0, maxItems: 2}
+    Empty: {type: array, items: {type: string}, maxItems: 0}
+    Impossible: {type: array, items: {type: string}, minItems: 3, maxItems: 2}
+    NoItems: {type: array, items: false, minItems: 1}
+    Large: {type: array, items: {type: string}, maxItems: 100}
+    LargeWithMin: {type: array, items: {type: string}, minItems: 2, maxItems: 100}
+    Positional:
+      type: array
+      prefixItems: [{type: string}, {type: integer}]
+      items: false
+      minItems: 1
+      maxItems: 3
+    OptionalPrefix:
+      type: array
+      prefixItems: [{type: string}, {type: integer}]
+      items: {type: boolean}
+      minItems: 1
+    NumericSequence:
+      type: array
+      prefixItems: [{type: number}, {type: number}]
+      items: {type: number}
+    OptionalCoordinates:
+      type: array
+      prefixItems: [{type: number}, {type: number}]
+      items: false
+    TaggedSequence:
+      type: array
+      prefixItems: [{type: string}, {type: integer}]
+      items: {type: boolean}
+    ClosedCoordinates:
+      type: array
+      prefixItems: [{type: number}, {type: number}]
+      unevaluatedItems: false
+    BoundedTail:
+      type: array
+      prefixItems: [{type: string}]
+      items: {type: integer}
+      minItems: 1
+      maxItems: 3
+    RecordsWithCursor:
+      type: array
+      minItems: 1
+      maxItems: 2
+      prefixItems:
+        - type: object
+          required: [startOffset, endOffset, originalFilename, contentType, checksum]
+          properties:
+            startOffset: {type: integer}
+            endOffset: {type: integer}
+            originalFilename: {type: string}
+            contentType: {type: string}
+            checksum: {type: string}
+      items:
+        type: object
+        required: [nextOffset, previousOffset, partitionName, continuationToken, finished]
+        properties:
+          nextOffset: {type: integer}
+          previousOffset: {type: integer}
+          partitionName: {type: string}
+          continuationToken: {type: string}
+          finished: {type: boolean}
+    NonemptyChoice:
+      type: array
+      minItems: 1
+      items: {enum: [read, write]}
+    RecursiveFinite:
+      anyOf:
+        - {type: string}
+        - {type: array, items: {$ref: '#/components/schemas/RecursiveFinite'}, minItems: 1, maxItems: 2}
+    RecursiveLower:
+      anyOf:
+        - {type: string}
+        - {type: array, items: {$ref: '#/components/schemas/RecursiveLower'}, minItems: 1}
+    Mixed: {type: [array, string, 'null'], items: {type: integer}, minItems: 1}
+    FromReference: {$ref: '#/components/schemas/Open', minItems: 1}
+    FromComposedReference: {$ref: '#/components/schemas/RecursiveLower', maxItems: 1}
+    Defaults:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        properties: {limit: {type: integer, default: 1}}

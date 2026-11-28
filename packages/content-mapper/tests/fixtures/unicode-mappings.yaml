@@ -1,0 +1,20 @@
+openapi: 3.1.0
+info: {title: Unicode mappings, version: '1'}
+paths:
+  /é猫🐾:
+    get:
+      description: Unicode mappings
+      responses:
+        '200':
+          description: Unicode response
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/猫'}
+components:
+  schemas:
+    猫:
+      type: object
+      required: [é, 🐾]
+      properties:
+        é: {type: string, enum: [é, 猫, 🐾]}
+        🐾: {type: string, const: é}

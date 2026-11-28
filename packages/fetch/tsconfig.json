@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "tsBuildInfoFile": "./.generated/typecheck.tsbuildinfo",
+    "incremental": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/client.ts", "vite.config.ts"]
+}

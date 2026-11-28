@@ -1,0 +1,18 @@
+$id: https://spec.example.test/api/schemas/event
+type: object
+required: [payload, part, origin]
+properties:
+  payload: {$ref: '#/$defs/Payload'}
+  part: {$ref: 'part#common'}
+  origin: {$ref: '../shared#/components/schemas/Record'}
+  next: {$ref: '#'}
+$defs:
+  Payload:
+    type: object
+    required: [name]
+    properties:
+      name: {type: string}
+  Part:
+    $id: part
+    $anchor: common
+    type: boolean

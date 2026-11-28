@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info: {title: Recursive components across active ancestors, version: '1'}
+paths: {}
+components:
+  schemas:
+    Before:
+      type: array
+      items: &root {$ref: '#/components/schemas/Root'}
+    Root:
+      anyOf:
+        - {type: string}
+        - {type: array, items: {$ref: '#/components/schemas/Branch'}}
+    Branch:
+      type: object
+      properties:
+        children: {type: array, items: *root}
+        self: {$ref: '#/components/schemas/Branch'}
+    After:
+      type: array
+      items: *root
+    Dictionary:
+      type: object
+      additionalProperties: *root
+      patternProperties:
+        '^branch': {$ref: '#/components/schemas/Branch'}
+    Derived:
+      type: [array, 'null']
+      items: *root

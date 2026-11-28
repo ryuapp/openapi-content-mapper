@@ -1,0 +1,22 @@
+openapi: 3.2.0
+info: {title: OpenAPI 3.2 references, version: '1'}
+paths:
+  /named:
+    get:
+      responses:
+        '200': {description: Named external discriminator, content: {application/json: {schema: {$ref: './references/openapi-32.yaml#/components/schemas/NamedEvent'}}}}
+  /external:
+    query:
+      responses:
+        '200':
+          description: Stream
+          content: {application/jsonl: {$ref: './references/openapi-32.yaml#/components/mediaTypes/x-Stream'}}
+    additionalOperations:
+      x-CUSTOM:
+        operationId: customExternal
+        responses:
+          '200': {description: Event, content: {application/json: {schema: {$ref: './references/openapi-32.yaml#/components/schemas/Event'}}}}
+components:
+  schemas:
+    Known: {type: integer}
+    Other: {type: string}

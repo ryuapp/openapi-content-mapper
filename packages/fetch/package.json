@@ -1,0 +1,40 @@
+{
+  "name": "@openapi-content-mapper/fetch",
+  "version": "0.0.1",
+  "license": "MIT-0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ryuapp/openapi-content-mapper.git"
+  },
+  "files": [
+    "MIGRATION.md",
+    "dist/client.js",
+    "dist/path.js",
+    "dist/query.js",
+    "dist/body.js",
+    "dist/headers.js",
+    "dist/cookie.js",
+    "dist/scalar.js",
+    "dist/client.d.ts",
+    "dist/client-type.d.ts"
+  ],
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/client.d.ts",
+      "import": "./dist/client.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "engines": {
+    "node": ">=24.5.0"
+  }
+}

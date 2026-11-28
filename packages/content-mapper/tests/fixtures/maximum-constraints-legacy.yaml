@@ -1,0 +1,8 @@
+openapi: 3.0.3
+info: {title: Legacy maximum constraints, version: '1'}
+paths: {}
+components:
+  schemas:
+    Exclusive: {type: integer, minimum: 0, exclusiveMinimum: true, maximum: 4, exclusiveMaximum: true}
+    Inclusive: {type: integer, minimum: 0, maximum: 2, exclusiveMaximum: false, nullable: true}
+    Literal: {type: number, enum: [0, 0.5, 1], maximum: 1, exclusiveMaximum: true}

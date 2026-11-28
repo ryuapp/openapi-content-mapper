@@ -1,0 +1,86 @@
+openapi: 3.1.0
+info: {title: External references, version: '1'}
+paths:
+  x-metadata: {$ref: './not-a-reference.yaml'}
+  /categories:
+    get:
+      responses:
+        x-metadata: {$ref: './not-a-response.yaml'}
+        200:
+          description: Category tree
+          content:
+            application/json:
+              schema: {$ref: './references/category.yaml#category'}
+  /animal:
+    get:
+      responses:
+        200:
+          description: An animal
+          content:
+            application/json:
+              schema: {$ref: './references/animal.yaml#/Animal'}
+  /user-with-definitions:
+    get:
+      responses:
+        200:
+          description: User with nested definitions
+          content:
+            application/json:
+              schema:
+                $ref: './references/user.yaml#category'
+                required: [large]
+                $defs:
+                  Verified: {type: boolean}
+  /augmented-user:
+    get:
+      responses:
+        200:
+          description: User with a required sibling property
+          content:
+            application/json:
+              schema:
+                $ref: './references/user.yaml#category'
+                required: [active]
+                properties:
+                  active: {type: boolean}
+  /restricted-tags:
+    get:
+      responses:
+        200:
+          description: Restricted values from an external array schema
+          content:
+            application/json:
+              schema:
+                $ref: './references/user.yaml#/TagList'
+                items: {enum: [red, blue]}
+  /nullable-tags:
+    get:
+      responses:
+        200:
+          description: Nullable external array with restricted items
+          content:
+            application/json:
+              schema:
+                $ref: './references/user.yaml#/NullableTags'
+                items: {enum: [red, blue]}
+  /composed-tags:
+    get:
+      responses:
+        200:
+          description: Composed external array with restricted items
+          content:
+            application/json:
+              schema:
+                $ref: './references/user.yaml#/ComposedTags'
+                items: {enum: [red, blue]}
+  /array-or-object:
+    get:
+      responses:
+        200:
+          description: External union with array and object constraints
+          content:
+            application/json:
+              schema:
+                $ref: './references/user.yaml#/ArrayOrObject'
+                required: [id]
+                items: {enum: [red, blue]}

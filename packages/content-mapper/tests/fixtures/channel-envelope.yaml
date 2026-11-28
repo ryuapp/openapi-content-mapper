@@ -1,0 +1,36 @@
+openapi: 3.0.0
+info: {title: Delivery channels, version: '1'}
+paths:
+  /delivery:
+    get:
+      responses:
+        '200':
+          description: Selected channel
+          content:
+            application/json:
+              schema:
+                allOf: [{$ref: '#/components/schemas/Channel'}]
+components:
+  schemas:
+    Channel:
+      type: object
+      required: [kind]
+      properties: {kind: {type: string}}
+      oneOf:
+        - {$ref: '#/components/schemas/Mail'}
+        - {$ref: '#/components/schemas/Stream'}
+      discriminator:
+        propertyName: kind
+        mapping:
+          mail: '#/components/schemas/Mail'
+          stream: '#/components/schemas/Stream'
+    Mail:
+      type: object
+      required: [kind, address]
+      properties: {kind: {type: string, enum: [mail]}, address: {type: string}}
+    Stream:
+      type: object
+      required: [kind, topic]
+      properties: {kind: {type: string, enum: [stream]}, topic: {type: string}}
+    Delivery:
+      allOf: [{$ref: '#/components/schemas/Channel'}]

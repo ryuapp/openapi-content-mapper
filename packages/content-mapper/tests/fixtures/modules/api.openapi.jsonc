@@ -1,0 +1,49 @@
+// Module fixture with JSONC comments and a trailing comma. 猫🐱
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Module references",
+    "version": "1"
+  },
+  "components": {
+    "schemas": {
+      "Pet": {
+        "$ref": "./models/pet.openapi.jsonc#/Pet"
+      },
+      "Pets": {
+        "$ref": "./models/pet.openapi.jsonc#/Pets"
+      },
+      "Defaults": {
+        "$ref": "./models/pet.openapi.jsonc#/Defaults"
+      }
+    }
+  },
+  "paths": {
+    "/defaults": {
+      "post": {
+        "requestBody": {
+          "$ref": "./models/pet.openapi.jsonc#/DefaultsBody"
+        },
+        "responses": {}
+      }
+    },
+    "/pets": {
+      "post": {
+        "parameters": [
+          {
+            "$ref": "./models/pet.openapi.jsonc#/PetFilter"
+          }
+        ],
+        "requestBody": {
+          "$ref": "./models/pet.openapi.jsonc#/PetBody"
+        },
+        "responses": {
+          "200": {
+            "$ref": "./models/pet.openapi.jsonc#/PetResponse"
+          }
+        }
+      }
+    }
+  }
+,
+}

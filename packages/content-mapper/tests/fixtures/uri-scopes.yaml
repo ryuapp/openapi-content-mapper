@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info: {title: Schema URI scopes, version: '1'}
+paths:
+  /scoped:
+    get:
+      responses:
+        '200':
+          description: Scoped record
+          content:
+            application/json:
+              schema: {$ref: 'https://schemas.example.test/models/record'}
+components:
+  schemas:
+    Record:
+      $id: https://schemas.example.test/models/record
+      type: object
+      required: [label, child, pointer, '$id']
+      properties:
+        label: {$ref: '#entry'}
+        child: {$ref: 'child#entry'}
+        pointer: {$ref: '#/$defs/Entry'}
+        next: {$ref: '#'}
+        $id: {type: string}
+      $defs:
+        Entry:
+          $anchor: entry
+          type: object
+          required: [name]
+          properties:
+            name: {type: string}
+        Child:
+          $id: child
+          $anchor: entry
+          type: integer
+      example:
+        $id: https://schemas.example.test/models/record
+        $anchor: entry
+        $ref: ./not-registered.yaml
+    RootEntry: {$anchor: entry, type: boolean}
+    RootReference: {$ref: '#entry'}
+    ChildReference: {$ref: 'https://schemas.example.test/models/child#entry'}
+    'Unicode/日本~schema':
+      $id: https://schemas.example.test/unicode
+      type: string
+      const: unicode
+    UnicodeReference: {$ref: 'https://schemas.example.test/unicode'}

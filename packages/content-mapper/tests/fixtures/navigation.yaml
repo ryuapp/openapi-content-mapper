@@ -1,0 +1,93 @@
+# Unicode before mapped names: 猫🐱
+openapi: 3.1.0
+info: {title: Navigation, version: '1'}
+paths:
+  /inline:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [bodyField]
+              properties:
+                bodyField: {type: string}
+      parameters:
+        - name: filter
+          in: query
+          schema:
+            type: object
+            required: [queryField]
+            properties:
+              queryField: {type: string}
+      responses:
+        '201':
+          description: Inline object
+          headers:
+            X-Meta:
+              schema:
+                type: object
+                required: [headerField]
+                properties:
+                  headerField: {type: string}
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [inlineField]
+                properties:
+                  inlineField: {type: string}
+  /pets:
+    get:
+      responses:
+        '200':
+          description: Pet
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [name, kind, address, tags]
+      discriminator:
+        propertyName: kind
+      properties:
+        name: {type: string}
+        kind: {type: string}
+        address:
+          type: object
+          required: [city]
+          properties:
+            city: {type: string}
+        tags:
+          type: array
+          items:
+            type: object
+            required: [label]
+            properties:
+              label: {type: string}
+        dash-name: {type: string}
+    Alias:
+      $ref: '#/components/schemas/Pet'
+    NodeAlias:
+      $ref: '#/$defs/Node'
+    Variant:
+      oneOf:
+        - {$ref: '#/components/schemas/Pet'}
+      discriminator:
+        propertyName: kind
+        mapping:
+          pet: '#/components/schemas/Pet'
+    Other:
+      type: object
+      required: [name]
+      properties:
+        name: {type: boolean}
+$defs:
+  Node:
+    type: object
+    required: [nodeField]
+    properties:
+      nodeField: {type: string}

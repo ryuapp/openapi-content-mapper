@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info: {title: Request defaults, version: '1'}
+paths:
+  /records:
+    post:
+      parameters:
+        - name: filter
+          in: query
+          schema: {$ref: '#/components/schemas/Record'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Alias'}
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Record'}
+components:
+  schemas:
+    Alias: {$ref: '#/components/schemas/Record'}
+    Record:
+      type: object
+      required: [name, active]
+      properties:
+        name: {type: string}
+        active: {type: boolean, default: true}
+        kind: {type: string, enum: [basic, advanced], default: basic}
+        count: {type: integer, default: 0}
+        nullable: {type: [string, 'null'], default: null}
+        nested: {$ref: '#/components/schemas/Nested'}
+        children: {type: array, items: {$ref: '#/components/schemas/Record'}}
+        byName: {type: object, additionalProperties: {$ref: '#/components/schemas/Record'}}
+        pair: {type: array, prefixItems: [{$ref: '#/components/schemas/Record'}], items: false}
+    Nested:
+      type: object
+      properties:
+        enabled: {type: boolean, default: false}
+    ClientEvent:
+      anyOf:
+        - $ref: '#/components/schemas/UpdateRecord'
+        - $ref: '#/components/schemas/DeleteRecord'
+    UpdateRecord:
+      type: object
+      required: [type, record]
+      properties:
+        type: {const: update}
+        record: {$ref: '#/components/schemas/Record'}
+    DeleteRecord:
+      type: object
+      required: [type]
+      properties:
+        type: {const: delete}

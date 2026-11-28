@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "tsBuildInfoFile": "./.generated/type-tests.tsbuildinfo" },
+  "contentMappers": [{ "package": "openapi-content-mapper", "extensions": [".openapi.yaml"] }],
+  "include": ["src/*_type_test.ts"]
+}

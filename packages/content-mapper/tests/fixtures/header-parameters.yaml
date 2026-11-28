@@ -1,0 +1,20 @@
+openapi: 3.1.0
+info: {title: Header parameters, version: '1'}
+paths:
+  /search:
+    get:
+      parameters:
+        - in: header
+          name: X-Ids
+          required: true
+          schema: {type: array, items: {type: integer}}
+        - in: header
+          name: X-Filter
+          schema:
+            type: object
+            required: [role]
+            properties:
+              role: {type: string}
+              active: {type: boolean}
+      responses:
+        '204': {description: No content}

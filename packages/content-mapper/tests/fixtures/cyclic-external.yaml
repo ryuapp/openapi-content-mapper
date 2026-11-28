@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info: {title: Cross-document cycle, version: '1'}
+paths:
+  /graph:
+    get:
+      responses:
+        200:
+          description: Graph node
+          content:
+            application/json:
+              schema: {$ref: './references/cycle-a.yaml#nodeA'}

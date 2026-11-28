@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info: {title: Shared recursion across active schema contexts, version: '1'}
+paths: {}
+components:
+  schemas:
+    Before:
+      type: array
+      items: &shared {$ref: '#/components/schemas/Root'}
+    Root:
+      anyOf:
+        - {type: string}
+        - {type: array, items: *shared}
+    After:
+      type: array
+      items: *shared
+    Dictionary:
+      type: object
+      additionalProperties: *shared
+      patternProperties:
+        '^nested': *shared
+    Derived:
+      type: [array, 'null']
+      items: *shared

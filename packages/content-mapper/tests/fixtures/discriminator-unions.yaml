@@ -1,0 +1,69 @@
+openapi: 3.1.0
+info: {title: Discriminator union branches, version: '1'}
+paths:
+  /events:
+    get:
+      responses:
+        '200':
+          description: Event
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Event'}
+components:
+  schemas:
+    Detail:
+      anyOf:
+        - type: object
+          required: [text]
+          properties: {text: {type: string}}
+        - type: object
+          required: [code]
+          properties: {code: {type: integer}}
+    Empty:
+      type: object
+      required: [reason]
+      properties: {reason: {type: string}}
+    Event:
+      oneOf:
+        - {$ref: '#/components/schemas/Detail'}
+        - {$ref: '#/components/schemas/Empty'}
+      discriminator:
+        propertyName: kind
+        mapping:
+          detail: '#/components/schemas/Detail'
+          expanded: '#/components/schemas/Detail'
+          empty: '#/components/schemas/Empty'
+    LegacyDetail:
+      anyOf:
+        - type: object
+          required: [kind, id, text]
+          properties:
+            kind: {const: legacy-text}
+            id: {type: string, readOnly: true}
+            text: {type: string}
+        - type: object
+          required: [kind, id, code]
+          properties:
+            kind: {const: legacy-code}
+            id: {type: integer, readOnly: true}
+            code: {type: integer}
+    MappedLegacy:
+      anyOf:
+        - {$ref: '#/components/schemas/LegacyDetail'}
+      discriminator:
+        propertyName: kind
+        mapping:
+          message: '#/components/schemas/LegacyDetail'
+    StampedDetail:
+      allOf:
+        - {$ref: '#/components/schemas/Detail'}
+        - type: object
+          required: [timestamp]
+          properties: {timestamp: {type: integer}}
+    StampedEvent:
+      oneOf:
+        - {$ref: '#/components/schemas/StampedDetail'}
+      discriminator:
+        propertyName: kind
+        mapping:
+          stamped: '#/components/schemas/StampedDetail'

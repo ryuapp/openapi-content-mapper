@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info: {title: Empty enums in operations, version: '1'}
+paths:
+  /empty:
+    get:
+      responses:
+        '200':
+          description: No allowed value
+          content:
+            application/json:
+              schema: {enum: []}
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {enum: []}
+      responses:
+        '204': {description: Done}
+  /nullable:
+    get:
+      responses:
+        '200':
+          description: Nullable empty enum
+          content:
+            application/json:
+              schema: {type: [string, 'null'], enum: []}

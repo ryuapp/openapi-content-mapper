@@ -1,0 +1,57 @@
+openapi: 3.1.1
+info: {title: Discriminator dialect, version: '1'}
+paths:
+  /responses:
+    post:
+      operationId: createResponse
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items: {$ref: '#/components/schemas/Input'}
+      responses:
+        '200':
+          description: Stream
+          content:
+            text/event-stream:
+              schema: {$ref: '#/components/schemas/Event'}
+components:
+  schemas:
+    Message:
+      type: object
+      required: [content]
+      properties:
+        type: {const: message}
+        content: {type: string}
+        metadata: {type: string, default: none}
+    Input:
+      oneOf: [{$ref: '#/components/schemas/Message'}]
+      discriminator: {propertyName: type}
+    Created:
+      type: object
+      required: [type, id]
+      properties:
+        type: {const: response.created}
+        id: {type: string}
+    Event:
+      anyOf: [{$ref: '#/components/schemas/Created'}]
+      discriminator: {propertyName: type}
+    Image:
+      type: object
+      properties:
+        image_url: {type: string}
+        file_id: {type: string}
+      anyOf:
+        - required: [image_url]
+        - required: [file_id]
+      not: {required: [image_url, file_id]}
+    Files:
+      type: [object, 'null']
+      properties:
+        ids: {type: array, items: {type: string}}
+        count: {type: integer}
+      anyOf:
+        - required: [ids]
+        - required: [count]

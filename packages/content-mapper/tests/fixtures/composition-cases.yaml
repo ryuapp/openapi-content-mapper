@@ -1,0 +1,78 @@
+openapi: 3.1.0
+info: {title: Object composition cases, version: '1'}
+paths:
+  /records:
+    get:
+      responses:
+        '200':
+          description: Record
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ObjectAllOf'}
+components:
+  schemas:
+    Base:
+      type: object
+      required: [id]
+      properties: {id: {type: string}}
+    ObjectAllOf:
+      type: object
+      allOf:
+        - {$ref: '#/components/schemas/Base'}
+        - type: object
+          required: [name]
+          properties: {name: {type: string}}
+    ObjectAnyOf:
+      type: object
+      anyOf:
+        - {$ref: '#/components/schemas/Base'}
+        - type: object
+          required: [name]
+          properties: {name: {type: string}}
+    ObjectOneOf:
+      type: object
+      oneOf:
+        - {$ref: '#/components/schemas/Base'}
+        - type: object
+          required: [name]
+          properties: {name: {type: string}}
+    EmptyPropertiesAllOf:
+      type: object
+      properties: {}
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    EmptyPatternsAnyOf:
+      type: object
+      patternProperties: {}
+      anyOf: [{$ref: '#/components/schemas/Base'}]
+    EmptyDefsOneOf:
+      type: object
+      $defs: {}
+      oneOf: [{$ref: '#/components/schemas/Base'}]
+    InferredEmptyAllOf:
+      properties: {}
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    PropertiesAllOf:
+      type: object
+      required: [enabled]
+      properties: {enabled: {type: boolean}}
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    DictionaryAllOf:
+      type: object
+      additionalProperties: {type: string}
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    TypedReference:
+      $ref: '#/components/schemas/Base'
+      type: object
+    EmptyPropertiesReference:
+      $ref: '#/components/schemas/Base'
+      type: object
+      properties: {}
+    NullableObjectAllOf:
+      type: [object, 'null']
+      allOf: [{$ref: '#/components/schemas/Base'}]
+    NullableObjectAnyOf:
+      type: [object, 'null']
+      anyOf: [{$ref: '#/components/schemas/Base'}, {type: 'null'}]
+    TypelessObjectChoice:
+      properties: {id: {type: string}}
+      anyOf: [{type: string}, {type: object, required: [id], properties: {id: {}}}]

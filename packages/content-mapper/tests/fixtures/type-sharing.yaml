@@ -1,0 +1,97 @@
+openapi: 3.1.0
+info: { title: Shared operation types, version: '1' }
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [id, name, secret]
+      properties:
+        id: { type: string, readOnly: true }
+        name: { type: string }
+        名前🐾: { type: string }
+        secret: { type: string, writeOnly: true }
+        children:
+          type: array
+          items: { $ref: '#/components/schemas/Pet' }
+paths:
+  /pets/00: &route
+    get:
+      parameters:
+        - name: page
+          in: query
+          description: The page of pets to retrieve.
+          schema: { type: integer, default: 1 }
+        - name: filter
+          in: query
+          style: deepObject
+          explode: true
+          description: Filter pets by kind and labels.
+          schema:
+            type: object
+            required: [kind]
+            properties:
+              kind: { type: string, enum: [cat, dog] }
+              labels: { type: array, items: { type: string } }
+      responses:
+        '200':
+          description: A pet.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+        '400':
+          description: Invalid filter.
+          content:
+            application/problem+json:
+              schema:
+                type: object
+                required: [message]
+                properties:
+                  message: { type: string, const: Invalid filter }
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Pet' }
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+  /pets/01: *route
+  /pets/02: *route
+  /pets/03: *route
+  /pets/04: *route
+  /pets/05: *route
+  /pets/06: *route
+  /pets/07: *route
+  /pets/08: *route
+  /pets/09: *route
+  /pets/10: *route
+  /pets/11: *route
+  /pets/12: *route
+  /pets/13: *route
+  /pets/14: *route
+  /pets/15: *route
+  /pets/16: *route
+  /pets/17: *route
+  /pets/18: *route
+  /pets/19: *route
+  /pets/20: *route
+  /pets/21: *route
+  /pets/22: *route
+  /pets/23: *route
+  /pets/different:
+    get:
+      parameters:
+        - name: page
+          in: query
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: A plain text response.
+          content:
+            text/plain:
+              schema: { type: string, const: different }

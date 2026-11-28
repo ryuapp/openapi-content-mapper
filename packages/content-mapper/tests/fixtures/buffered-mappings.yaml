@@ -1,0 +1,45 @@
+openapi: 3.2.0
+info: {title: Buffered mappings, version: one}
+paths:
+  /buffered/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+      - {name: limit, in: query, schema: {type: string}}
+    get:
+      parameters:
+        - {name: limit, in: query, required: true, schema: {type: integer}}
+        - {name: token, in: header, schema: {type: string}}
+        - {name: session, in: cookie, schema: {type: string}}
+      responses:
+        '200':
+          description: Buffered 猫🐾
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Data'}
+components:
+  schemas:
+    Defaults: &defaults
+      type: object
+      description: Shared defaults
+      additionalProperties: false
+    Data:
+      <<: *defaults
+      required: [zero, eight, sixteen]
+      properties:
+        zero: {type: string, const: zero}
+        one: {type: integer}
+        two: {type: boolean}
+        three: {type: string}
+        four: {type: string}
+        five: {type: string}
+        six: {type: string}
+        seven: {type: string}
+        eight: {type: string, const: eight}
+        nine: {type: string}
+        ten: {type: string}
+        eleven: {type: string}
+        twelve: {type: string}
+        thirteen: {type: string}
+        fourteen: {type: string}
+        fifteen: {type: string}
+        sixteen: {type: string, const: sixteen}

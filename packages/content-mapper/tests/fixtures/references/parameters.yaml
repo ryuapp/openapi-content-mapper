@@ -1,0 +1,9 @@
+SharedPage:
+  name: page
+  in: query
+  schema: {type: string}
+RequiredPage:
+  name: page
+  in: query
+  required: true
+  schema: {type: integer}

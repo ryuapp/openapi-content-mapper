@@ -1,0 +1,153 @@
+openapi: 3.2.0
+info: { title: Client requests, version: '1' }
+paths:
+  /pets/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer } }
+      responses:
+        '200': { description: Pet, content: { application/json: { schema: { $ref: '#/components/schemas/Named' } } } }
+        '404': { description: Missing, content: { application/json: { schema: { type: object, required: [message], properties: { message: { type: string } } } } } }
+  /pets:
+    post:
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Named' } } }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { type: object, required: [id], properties: { id: { type: string } } } } } }
+  /literal/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+      - { name: filter, in: query, schema: { enum: [all, some] } }
+    post:
+      requestBody: { $ref: '#/components/requestBodies/Literal' }
+      responses:
+        '201': { $ref: '#/components/responses/Done' }
+        '400': { $ref: '#/components/responses/Invalid' }
+    additionalOperations:
+      COPY:
+        requestBody: { $ref: '#/components/requestBodies/Literal' }
+        responses:
+          '201': { $ref: '#/components/responses/Done' }
+          '400': { $ref: '#/components/responses/Invalid' }
+  /range:
+    get:
+      responses: { '2XX': { $ref: '#/components/responses/Identified' } }
+    head:
+      responses: { '200': { $ref: '#/components/responses/Identified' } }
+  /upload:
+    post:
+      requestBody:
+        required: true
+        content: { multipart/form-data: { schema: { $ref: '#/components/schemas/Named' } } }
+      responses: { '204': { description: Uploaded } }
+  /optional-upload:
+    post:
+      requestBody:
+        content: { multipart/form-data: { schema: { $ref: '#/components/schemas/Named' } } }
+      responses: { '204': { description: Accepted } }
+  /form:
+    post:
+      requestBody:
+        required: true
+        content: { application/x-www-form-urlencoded: { schema: { $ref: '#/components/schemas/Named' } } }
+      responses: { '204': { description: Accepted } }
+  /upload-with-boundary:
+    post:
+      requestBody:
+        required: true
+        content: { 'Multipart/Form-Data ; boundary=parts': { schema: { $ref: '#/components/schemas/Named' } } }
+      responses: { '204': { description: Uploaded } }
+  /form-with-charset:
+    post:
+      requestBody:
+        required: true
+        content: { "Application/X-Www-Form-Urlencoded\t; charset=UTF-8": { schema: { $ref: '#/components/schemas/Named' } } }
+      responses: { '204': { description: Accepted } }
+  /nullable:
+    post:
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: [string, 'null'] } } }
+      responses: { '204': { description: Accepted } }
+    get:
+      parameters:
+        - { name: selector, in: querystring, required: true, content: { application/json: { schema: { type: [string, 'null'] } } } }
+      responses: { '204': { description: Matched } }
+  /selector:
+    get:
+      parameters:
+        - { name: selector, in: querystring, required: true, content: { text/plain: { schema: { type: string } } } }
+      responses: { '204': { description: Matched } }
+  /ids:
+    get:
+      parameters:
+        - { name: ids, in: querystring, required: true, content: { application/json: { schema: { type: array, items: { type: integer } } } } }
+      responses: { '204': { description: Matched } }
+  /optional/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: selector, in: querystring, content: { text/plain: { schema: { type: string } } } }
+      responses: { '204': { description: Matched } }
+  /search:
+    parameters:
+      - { name: page, in: query, schema: { type: integer } }
+      - { name: X-Trace, in: header, schema: { type: string } }
+      - { name: session, in: cookie, schema: { type: string } }
+    get:
+      responses: { '200': { description: Results } }
+    additionalOperations:
+      SEARCH:
+        responses: { '200': { description: Results } }
+  /preferences:
+    parameters:
+      - { name: X-Mode, in: header, required: true, schema: { enum: [compact, full] } }
+    put:
+      parameters:
+        - { name: revision, in: cookie, style: cookie, required: true, schema: { type: integer } }
+        - { name: X-Ids, in: header, schema: { type: array, items: { type: integer } } }
+      responses: { '204': { description: Updated } }
+  /files/{id}:
+    get:
+      parameters:
+        - { name: id, in: path, required: true, style: matrix, schema: { type: integer } }
+      responses: { '200': { description: File } }
+  /health:
+    get:
+      responses: { '204': { description: Healthy } }
+  /source:
+    get:
+      responses: { '200': { description: Source } }
+    additionalOperations:
+      COPY:
+        responses: { '204': { description: Copied } }
+  /events:
+    additionalOperations:
+      NOTIFY:
+        responses: { '204': { description: Notified } }
+  /disabled: {}
+components:
+  schemas:
+    Named: { type: object, required: [name], properties: { name: { type: string } } }
+    Literal:
+      type: object
+      required: [mode, tags, nested]
+      properties:
+        mode: { enum: [red, blue] }
+        tags: { type: array, items: { type: string } }
+        nested:
+          type: object
+          required: [phase, steps]
+          properties:
+            phase: { enum: [ready, pending] }
+            steps: { type: array, items: { type: integer } }
+  requestBodies:
+    Literal:
+      required: true
+      content: { application/json: { schema: { $ref: '#/components/schemas/Literal' } } }
+  responses:
+    Done: { description: Done, content: { application/json: { schema: { type: object, required: [done], properties: { done: { const: true } } } } } }
+    Invalid: { description: Invalid, content: { application/json: { schema: { type: object, required: [reason], properties: { reason: { type: string } } } } } }
+    Identified: { description: Record, content: { application/json: { schema: { type: object, required: [id], properties: { id: { type: string } } } } } }

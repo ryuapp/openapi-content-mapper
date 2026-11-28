@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info: {title: Statically evaluated properties, version: '1'}
+paths: {}
+components:
+  schemas:
+    Dictionary:
+      type: object
+      unevaluatedProperties: {type: string}
+    Open: {type: object, unevaluatedProperties: true}
+    Empty: {type: object, unevaluatedProperties: false}
+    Base:
+      type: object
+      required: [id]
+      properties: {id: {type: integer}}
+    Closed:
+      allOf:
+        - {$ref: '#/components/schemas/Base'}
+        - type: object
+          required: [name]
+          properties: {name: {type: string}}
+      unevaluatedProperties: false
+    Reference:
+      $ref: '#/components/schemas/Base'
+      unevaluatedProperties: false
+    Mixed:
+      allOf: [{$ref: '#/components/schemas/Base'}]
+      unevaluatedProperties: {type: string}
+    AlreadyEvaluated:
+      allOf:
+        - type: object
+          additionalProperties: {type: integer}
+      unevaluatedProperties: false
+    Nested:
+      type: object
+      required: [value]
+      properties:
+        value: {$ref: '#/components/schemas/Closed'}
+      unevaluatedProperties: false
+    Conditional:
+      anyOf:
+        - {$ref: '#/components/schemas/Base'}
+        - {type: object, required: [name], properties: {name: {type: string}}}
+      unevaluatedProperties: false

@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info: {title: Shared response types, version: '1'}
+paths:
+  /shared:
+    get:
+      responses:
+        '200': {$ref: '#/components/responses/Alias'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /escaped:
+    get:
+      responses:
+        '200': {$ref: '#/components/responses/With~1Slash~0Tilde'}
+        '201': {$ref: '#/components/responses/Encoded%20Name'}
+        '202': {$ref: '#/x-responses/Nested'}
+components:
+  responses:
+    Alias: {$ref: '#/components/responses/Success'}
+    Success:
+      description: Success
+      headers:
+        X-Count: {$ref: '#/components/headers/Count'}
+        X-Optional: {$ref: '#/components/headers/Optional'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/Model'}
+    NotFound:
+      description: Missing
+      content:
+        application/problem+json:
+          schema: {type: object, required: [error], properties: {error: {const: missing}}}
+    With/Slash~Tilde:
+      description: Escaped name
+      content:
+        text/plain:
+          schema: {const: escaped}
+    Encoded Name:
+      description: Percent-encoded name
+      content:
+        text/plain:
+          schema: {const: encoded}
+  headers:
+    Count: {required: true, schema: {type: integer}}
+    Optional: {schema: {type: string}}
+  schemas:
+    Model:
+      type: object
+      required: [id, secret]
+      properties:
+        id: {type: integer, readOnly: true}
+        secret: {type: string, writeOnly: true}
+x-responses:
+  Nested:
+    description: Non-component target
+    content:
+      text/plain:
+        schema: {const: nested}

@@ -1,0 +1,19 @@
+openapi: 3.1.0
+info: {title: Escaped external pointers, version: '1'}
+paths:
+  /escaped:
+    get:
+      responses:
+        '200':
+          description: Escaped JSON Pointer tokens
+          content:
+            application/json:
+              schema: {$ref: './references/pointer.yaml#/definitions/name~1with~0tilde'}
+  /unicode:
+    get:
+      responses:
+        '200':
+          description: URI encoded schema name
+          content:
+            application/json:
+              schema: {$ref: './references/pointer.yaml#/definitions/%E7%8C%AB%20name'}

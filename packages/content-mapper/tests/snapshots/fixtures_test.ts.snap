@@ -1,0 +1,513 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`JSON Pointer array indices use canonical decimal notation > valid 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Union": (string | number);
+    "Ref": __externalSchemas["#/components/schemas/Union/oneOf/0"];
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/components/schemas/Union/oneOf/0": string;
+}
+"
+`;
+
+exports[`JSON numeric literals outside the signed 64-bit range can be generated > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Huge": 123456789012345678901234567890;
+    "Values": -123456789012345678901234567890 | 123456789012345678901234567890;
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`YAML floating point literals retain precision with and without external references > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Precise": 1.0000000000000001 | -0.5 | 2.0 | 1e400;
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`YAML floating point literals retain precision with and without external references > result 2`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Precise": 1.0000000000000001 | -0.5 | 2.0 | 1e400;
+    "User": __externalSchemas["#/x-openapi-content-mapper-documents/0/User"];
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/x-openapi-content-mapper-documents/0/User": {
+    "id": number;
+    "large"?: 9007199254740993 | -9007199254740993;
+  };
+}
+"
+`;
+
+exports[`external reference bundling preserves extension data and resolves x-prefixed properties > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Container": {
+      "x-value"?: __externalSchemas["#/x-openapi-content-mapper-documents/0/User"];
+      "properties"?: {
+        "nested"?: __externalSchemas["#/x-openapi-content-mapper-documents/0/User"];
+      };
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/x-openapi-content-mapper-documents/0/User": {
+    "id": number;
+    "large"?: 9007199254740993 | -9007199254740993;
+  };
+}
+"
+`;
+
+exports[`external reference bundling preserves large integer literals in every document > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Root": 9007199254740995;
+    "User": __externalSchemas["#/x-openapi-content-mapper-documents/0/User"];
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/x-openapi-content-mapper-documents/0/User": {
+    "id": number;
+    "large"?: 9007199254740993 | -9007199254740993;
+  };
+}
+"
+`;
+
+exports[`external reference bundling preserves oversized YAML integers > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Huge": 123456789012345678901234567890;
+    "User": __externalSchemas["#/x-openapi-content-mapper-documents/0/User"];
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/x-openapi-content-mapper-documents/0/User": {
+    "id": number;
+    "large"?: 9007199254740993 | -9007199254740993;
+  };
+}
+"
+`;
+
+exports[`external reference bundling preserves very large JSON exponent values > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Huge": 1e400;
+    "Precise": 1.0000000000000001;
+    "User": __externalSchemas["#/x-openapi-content-mapper-documents/0/User"];
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/x-openapi-content-mapper-documents/0/User": {
+    "id": number;
+    "large"?: 9007199254740993 | -9007199254740993;
+  };
+}
+"
+`;
+
+exports[`paths extensions do not hide x-prefixed response component names > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: {
+    /**
+     * OK
+     */
+    "x-response": {
+      headers: __ResponseHeaders;
+      content: {
+        "application/json": __externalSchemas["#/x-openapi-content-mapper-documents/0/User"];
+      };
+    };
+  };
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/x-openapi-content-mapper-documents/0/User": {
+    "id": number;
+    "large"?: 9007199254740993 | -9007199254740993;
+  };
+}
+"
+`;
+
+exports[`registered but unused references preserve original source mappings and integer literals > integerResult 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "Large": 9007199254740993;
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;

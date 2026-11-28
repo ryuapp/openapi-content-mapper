@@ -1,0 +1,10 @@
+Category:
+  $anchor: category
+  type: object
+  required: [name]
+  properties:
+    name: {type: string}
+    children:
+      type: array
+      items: {$ref: '#category'}
+    owner: {$ref: './user.yaml#category'}

@@ -1,0 +1,1501 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`mapper accepts inputs larger than 4 MiB and reuses its input buffer > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper accepts inputs larger than 4 MiB and reuses its input buffer > result 2`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper accepts inputs larger than 4 MiB and reuses its input buffer > result 3`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > changedShared 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface __schemas {
+  "#": unknown;
+  "#/Name": number;
+}
+export interface __optionalSchemas {
+  "#": __schemas["#"];
+  "#/Name": __schemas["#/Name"];
+}
+export interface __responses {
+  "#": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Name": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+}
+export interface __parameters {
+  "#": string;
+  "#/Name": string;
+}
+export interface __headers {
+  "#": unknown;
+  "#/Name": unknown;
+}
+export interface __requestBodies {
+  "#": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Name": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+}
+export interface __pathItems {
+  "#": never;
+  "#/Name": never;
+}
+export interface __mediaTypes {
+  "#": unknown;
+  "#/Name": unknown;
+}
+export interface __optionalMediaTypes {
+  "#": unknown;
+  "#/Name": unknown;
+}
+export declare namespace __componentModels {}
+export declare namespace __definitionModels {}
+export declare namespace __rootModels {
+  export type Name = {
+    required: __schemas["#/Name"];
+    optional: __optionalSchemas["#/Name"];
+  };
+}
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > cyclic 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export interface paths {
+  "/pets": {
+    parameters: __EmptyParameters;
+    get: {
+      parameters: __EmptyParameters;
+      responses: {
+        200: {
+          headers: __ResponseHeaders;
+          content: {
+            "application/json": __Module0.__rootModels.Pet["optional"];
+          };
+        };
+        "default": __Module0.__responses["#/Error"];
+      };
+    };
+  };
+}
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+import type * as __Module0 from "./models.yaml";
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > cyclicModel 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface __schemas {
+  "#": unknown;
+  "#/Pet": {
+    name?: __schemas["#/Pet/properties/name"];
+    default?: __schemas["#/Pet/properties/default"];
+    $id?: __schemas["#/Pet/properties/$id"];
+  };
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __Module0.__rootModels.Name["required"];
+  "#/Pet/properties/default": __Module0.__rootModels.Name["required"];
+  "#/Pet/properties/$id": string;
+  "#/Other%2F": string;
+  "#/Error": unknown;
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": unknown;
+  "#/Error/content/application~1json/schema": string;
+}
+export interface __optionalSchemas {
+  "#": __schemas["#"];
+  "#/Pet": __schemas["#/Pet"];
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __schemas["#/Pet/properties/name"];
+  "#/Pet/properties/default": __schemas["#/Pet/properties/default"];
+  "#/Pet/properties/$id": __schemas["#/Pet/properties/$id"];
+  "#/Other%2F": __schemas["#/Other%2F"];
+  "#/Error": __schemas["#/Error"];
+  "#/Error/content": __schemas["#/Error/content"];
+  "#/Error/content/application~1json": __schemas["#/Error/content/application~1json"];
+  "#/Error/content/application~1json/schema": __schemas["#/Error/content/application~1json/schema"];
+}
+export interface __responses {
+  "#": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Pet": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Pet/properties": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Pet/properties/name": __responses["#/Pet"];
+  "#/Pet/properties/default": __responses["#/Pet"];
+  "#/Pet/properties/$id": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Other%2F": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Error": {
+    headers: __ResponseHeaders;
+    content: {
+      "application/json": __optionalMediaTypes["#/Error/content/application~1json"];
+    };
+  };
+  "#/Error/content": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Error/content/application~1json": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Error/content/application~1json/schema": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+}
+export interface __parameters {
+  "#": string;
+  "#/Pet": string;
+  "#/Pet/properties": string;
+  "#/Pet/properties/name": __parameters["#/Pet"];
+  "#/Pet/properties/default": __parameters["#/Pet"];
+  "#/Pet/properties/$id": string;
+  "#/Other%2F": string;
+  "#/Error": __optionalMediaTypes["#/Error/content/application~1json"];
+  "#/Error/content": string;
+  "#/Error/content/application~1json": __optionalSchemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": string;
+}
+export interface __headers {
+  "#": unknown;
+  "#/Pet": unknown;
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __headers["#/Pet"];
+  "#/Pet/properties/default": __headers["#/Pet"];
+  "#/Pet/properties/$id": unknown;
+  "#/Other%2F": unknown;
+  "#/Error": {
+    "application/json": __optionalMediaTypes["#/Error/content/application~1json"];
+  };
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": __optionalSchemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": unknown;
+}
+export interface __requestBodies {
+  "#": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Pet": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Pet/properties": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Pet/properties/name": __requestBodies["#/Pet"];
+  "#/Pet/properties/default": __requestBodies["#/Pet"];
+  "#/Pet/properties/$id": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Other%2F": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Error": {
+    content: {
+      "application/json": __optionalMediaTypes["#/Error/content/application~1json"];
+    };
+  };
+  "#/Error/content": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Error/content/application~1json": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Error/content/application~1json/schema": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+}
+export interface __pathItems {
+  "#": never;
+  "#/Pet": never;
+  "#/Pet/properties": never;
+  "#/Pet/properties/name": __pathItems["#/Pet"];
+  "#/Pet/properties/default": __pathItems["#/Pet"];
+  "#/Pet/properties/$id": never;
+  "#/Other%2F": never;
+  "#/Error": never;
+  "#/Error/content": never;
+  "#/Error/content/application~1json": never;
+  "#/Error/content/application~1json/schema": never;
+}
+export interface __mediaTypes {
+  "#": unknown;
+  "#/Pet": unknown;
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __mediaTypes["#/Pet"];
+  "#/Pet/properties/default": __mediaTypes["#/Pet"];
+  "#/Pet/properties/$id": unknown;
+  "#/Other%2F": unknown;
+  "#/Error": unknown;
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": __schemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": unknown;
+}
+export interface __optionalMediaTypes {
+  "#": unknown;
+  "#/Pet": unknown;
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __optionalMediaTypes["#/Pet"];
+  "#/Pet/properties/default": __optionalMediaTypes["#/Pet"];
+  "#/Pet/properties/$id": unknown;
+  "#/Other%2F": unknown;
+  "#/Error": unknown;
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": __optionalSchemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": unknown;
+}
+export declare namespace __componentModels {}
+export declare namespace __definitionModels {}
+export declare namespace __rootModels {
+  export type Pet = {
+    required: __schemas["#/Pet"];
+    optional: __optionalSchemas["#/Pet"];
+  };
+  export type Error = {
+    required: __schemas["#/Error"];
+    optional: __optionalSchemas["#/Error"];
+  };
+}
+interface __externalSchemas {}
+import type * as __Module0 from "./shared.yaml";
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > cyclicShared 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface __schemas {
+  "#": unknown;
+  "#/Name": __Module0.__rootModels.Pet["required"];
+}
+export interface __optionalSchemas {
+  "#": __schemas["#"];
+  "#/Name": __schemas["#/Name"];
+}
+export interface __responses {
+  "#": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Name": __Module0.__responses["#/Pet"];
+}
+export interface __parameters {
+  "#": string;
+  "#/Name": __Module0.__parameters["#/Pet"];
+}
+export interface __headers {
+  "#": unknown;
+  "#/Name": __Module0.__headers["#/Pet"];
+}
+export interface __requestBodies {
+  "#": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Name": __Module0.__requestBodies["#/Pet"];
+}
+export interface __pathItems {
+  "#": never;
+  "#/Name": __Module0.__pathItems["#/Pet"];
+}
+export interface __mediaTypes {
+  "#": unknown;
+  "#/Name": __Module0.__mediaTypes["#/Pet"];
+}
+export interface __optionalMediaTypes {
+  "#": unknown;
+  "#/Name": __Module0.__optionalMediaTypes["#/Pet"];
+}
+export declare namespace __componentModels {}
+export declare namespace __definitionModels {}
+export declare namespace __rootModels {
+  export type Name = {
+    required: __schemas["#/Name"];
+    optional: __optionalSchemas["#/Name"];
+  };
+}
+interface __externalSchemas {}
+import type * as __Module0 from "./models.yaml";
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > encoded 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    "A B": string;
+    "%2F": number;
+    "a/b": boolean;
+    Parent: {
+      child?: number;
+    };
+    Space: components["schemas"]["A B"];
+    Percent: components["schemas"]["%2F"];
+    Slash: components["schemas"]["a/b"];
+    EncodedSeparator: __externalSchemas["#/components/schemas/Parent%2Fproperties%2Fchild"];
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/components/schemas/Parent%2Fproperties%2Fchild": number;
+}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > first 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export interface paths {
+  "/pets": {
+    parameters: __EmptyParameters;
+    get: {
+      parameters: __EmptyParameters;
+      responses: {
+        200: {
+          headers: __ResponseHeaders;
+          content: {
+            "application/json": __Module0.__rootModels.Pet["optional"];
+          };
+        };
+        "default": __Module0.__responses["#/Error"];
+      };
+    };
+  };
+}
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+import type * as __Module0 from "./models.yaml";
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > flowResponses 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export interface paths {
+  "/pets": {
+    parameters: __EmptyParameters;
+    get: {
+      parameters: __EmptyParameters;
+      responses: {
+        200: {
+          headers: __ResponseHeaders;
+          content: {
+            "application/json": string;
+          };
+        };
+        /**
+         * Missing
+         */
+        404: {
+          headers: __ResponseHeaders;
+          content?: never;
+        };
+      };
+    };
+  };
+}
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > indentless 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export interface paths {
+  "/pets/{id}": {
+    parameters: __EmptyParameters;
+    get: {
+      parameters: {
+        path: {
+          "id": string;
+        };
+        query?: never;
+        header?: never;
+        cookie?: never;
+      };
+      responses: {
+        200: {
+          headers: __ResponseHeaders;
+          content: {
+            "application/json": {
+              id: string;
+            };
+          };
+        };
+      };
+    };
+  };
+}
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > modelOutput 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface __schemas {
+  "#": unknown;
+  "#/Pet": {
+    name?: __schemas["#/Pet/properties/name"];
+    default?: __schemas["#/Pet/properties/default"];
+    $id?: __schemas["#/Pet/properties/$id"];
+  };
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __Module0.__rootModels.Name["required"];
+  "#/Pet/properties/default": __Module0.__rootModels.Name["required"];
+  "#/Pet/properties/$id": string;
+  "#/Other%2F": string;
+  "#/Error": unknown;
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": unknown;
+  "#/Error/content/application~1json/schema": string;
+}
+export interface __optionalSchemas {
+  "#": __schemas["#"];
+  "#/Pet": __schemas["#/Pet"];
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __schemas["#/Pet/properties/name"];
+  "#/Pet/properties/default": __schemas["#/Pet/properties/default"];
+  "#/Pet/properties/$id": __schemas["#/Pet/properties/$id"];
+  "#/Other%2F": __schemas["#/Other%2F"];
+  "#/Error": __schemas["#/Error"];
+  "#/Error/content": __schemas["#/Error/content"];
+  "#/Error/content/application~1json": __schemas["#/Error/content/application~1json"];
+  "#/Error/content/application~1json/schema": __schemas["#/Error/content/application~1json/schema"];
+}
+export interface __responses {
+  "#": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Pet": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Pet/properties": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Pet/properties/name": __Module0.__responses["#/Name"];
+  "#/Pet/properties/default": __Module0.__responses["#/Name"];
+  "#/Pet/properties/$id": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Other%2F": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Error": {
+    headers: __ResponseHeaders;
+    content: {
+      "application/json": __optionalMediaTypes["#/Error/content/application~1json"];
+    };
+  };
+  "#/Error/content": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Error/content/application~1json": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Error/content/application~1json/schema": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+}
+export interface __parameters {
+  "#": string;
+  "#/Pet": string;
+  "#/Pet/properties": string;
+  "#/Pet/properties/name": __Module0.__parameters["#/Name"];
+  "#/Pet/properties/default": __Module0.__parameters["#/Name"];
+  "#/Pet/properties/$id": string;
+  "#/Other%2F": string;
+  "#/Error": __optionalMediaTypes["#/Error/content/application~1json"];
+  "#/Error/content": string;
+  "#/Error/content/application~1json": __optionalSchemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": string;
+}
+export interface __headers {
+  "#": unknown;
+  "#/Pet": unknown;
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __Module0.__headers["#/Name"];
+  "#/Pet/properties/default": __Module0.__headers["#/Name"];
+  "#/Pet/properties/$id": unknown;
+  "#/Other%2F": unknown;
+  "#/Error": {
+    "application/json": __optionalMediaTypes["#/Error/content/application~1json"];
+  };
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": __optionalSchemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": unknown;
+}
+export interface __requestBodies {
+  "#": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Pet": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Pet/properties": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Pet/properties/name": __Module0.__requestBodies["#/Name"];
+  "#/Pet/properties/default": __Module0.__requestBodies["#/Name"];
+  "#/Pet/properties/$id": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Other%2F": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Error": {
+    content: {
+      "application/json": __optionalMediaTypes["#/Error/content/application~1json"];
+    };
+  };
+  "#/Error/content": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Error/content/application~1json": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Error/content/application~1json/schema": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+}
+export interface __pathItems {
+  "#": never;
+  "#/Pet": never;
+  "#/Pet/properties": never;
+  "#/Pet/properties/name": __Module0.__pathItems["#/Name"];
+  "#/Pet/properties/default": __Module0.__pathItems["#/Name"];
+  "#/Pet/properties/$id": never;
+  "#/Other%2F": never;
+  "#/Error": never;
+  "#/Error/content": never;
+  "#/Error/content/application~1json": never;
+  "#/Error/content/application~1json/schema": never;
+}
+export interface __mediaTypes {
+  "#": unknown;
+  "#/Pet": unknown;
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __Module0.__mediaTypes["#/Name"];
+  "#/Pet/properties/default": __Module0.__mediaTypes["#/Name"];
+  "#/Pet/properties/$id": unknown;
+  "#/Other%2F": unknown;
+  "#/Error": unknown;
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": __schemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": unknown;
+}
+export interface __optionalMediaTypes {
+  "#": unknown;
+  "#/Pet": unknown;
+  "#/Pet/properties": unknown;
+  "#/Pet/properties/name": __Module0.__optionalMediaTypes["#/Name"];
+  "#/Pet/properties/default": __Module0.__optionalMediaTypes["#/Name"];
+  "#/Pet/properties/$id": unknown;
+  "#/Other%2F": unknown;
+  "#/Error": unknown;
+  "#/Error/content": unknown;
+  "#/Error/content/application~1json": __optionalSchemas["#/Error/content/application~1json/schema"];
+  "#/Error/content/application~1json/schema": unknown;
+}
+export declare namespace __componentModels {}
+export declare namespace __definitionModels {}
+export declare namespace __rootModels {
+  export type Pet = {
+    required: __schemas["#/Pet"];
+    optional: __optionalSchemas["#/Pet"];
+  };
+  export type Error = {
+    required: __schemas["#/Error"];
+    optional: __optionalSchemas["#/Error"];
+  };
+}
+interface __externalSchemas {}
+import type * as __Module0 from "./shared.yaml";
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > nestedRef 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    Pet: {
+      name?: string;
+    };
+    Name: __externalSchemas["#/components/schemas/Pet/properties/name"];
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+interface __externalSchemas {
+  "#/components/schemas/Pet/properties/name": string;
+}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > noResponses 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export interface paths {
+  "/pets": {
+    parameters: __EmptyParameters;
+    post: {
+      parameters: __EmptyParameters;
+      responses: {};
+    };
+  };
+}
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > restricted 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface __schemas {
+  "#": unknown;
+  "#/Name": (__externalSchemas["#/x-openapi-content-mapper-documents/0/Other%252F"] & ("bird"));
+}
+export interface __optionalSchemas {
+  "#": __schemas["#"];
+  "#/Name": __schemas["#/Name"];
+}
+export interface __responses {
+  "#": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Name": __Module0.__responses["#/Other%2F"];
+}
+export interface __parameters {
+  "#": string;
+  "#/Name": __Module0.__parameters["#/Other%2F"];
+}
+export interface __headers {
+  "#": unknown;
+  "#/Name": __Module0.__headers["#/Other%2F"];
+}
+export interface __requestBodies {
+  "#": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Name": __Module0.__requestBodies["#/Other%2F"];
+}
+export interface __pathItems {
+  "#": never;
+  "#/Name": never;
+}
+export interface __mediaTypes {
+  "#": unknown;
+  "#/Name": __Module0.__mediaTypes["#/Other%2F"];
+}
+export interface __optionalMediaTypes {
+  "#": unknown;
+  "#/Name": __Module0.__optionalMediaTypes["#/Other%2F"];
+}
+export declare namespace __componentModels {}
+export declare namespace __definitionModels {}
+export declare namespace __rootModels {
+  export type Name = {
+    required: __schemas["#/Name"];
+    optional: __optionalSchemas["#/Name"];
+  };
+}
+interface __externalSchemas {
+  "#/x-openapi-content-mapper-documents/0/Other%252F": __Module0.__schemas["#/Other%2F"];
+}
+import type * as __Module0 from "./models.yaml";
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > result 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: {
+    Pet: {
+      id: number;
+      name?: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export interface paths {
+  "/pets": {
+    parameters: __EmptyParameters;
+    get: {
+      parameters: __EmptyParameters;
+      responses: {
+        200: {
+          headers: __ResponseHeaders;
+          content: {
+            "application/json": Array<components["schemas"]["Pet"]>;
+          };
+        };
+      };
+    };
+  };
+}
+export type webhooks = Record<string, never>;
+interface __externalSchemas {}
+"
+`;
+
+exports[`mapper protocol transforms an OpenAPI document and rejects unsupported methods > sharedOutput 1`] = `
+"type __EmptyParameters = {
+  path?: never;
+  query?: never;
+  header?: never;
+  cookie?: never;
+};
+type __ResponseHeaders = {
+  [name: string]: unknown;
+};
+type __RequiredOnObjects<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? T & { [P in keyof T as P extends K ? P : never]-?: Exclude<T[P], undefined> }
+      : T;
+type __DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+type __OmitDiscriminator<T, K extends PropertyKey> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? Omit<T, K>
+      : T;
+type __Discriminated<T, K extends PropertyKey, V> =
+  T extends readonly unknown[]
+    ? T
+    : T extends object
+      ? __DistributiveOmit<T, K> & { [P in K]: V }
+      : T;
+
+export interface components {
+  schemas: never;
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
+}
+export type paths = Record<string, never>;
+export type webhooks = Record<string, never>;
+export interface __schemas {
+  "#": unknown;
+  "#/Name": string;
+}
+export interface __optionalSchemas {
+  "#": __schemas["#"];
+  "#/Name": __schemas["#/Name"];
+}
+export interface __responses {
+  "#": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+  "#/Name": {
+    headers: __ResponseHeaders;
+    content?: never;
+  };
+}
+export interface __parameters {
+  "#": string;
+  "#/Name": string;
+}
+export interface __headers {
+  "#": unknown;
+  "#/Name": unknown;
+}
+export interface __requestBodies {
+  "#": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+  "#/Name": {
+    content: {
+      "*/*"?: never;
+    };
+  };
+}
+export interface __pathItems {
+  "#": never;
+  "#/Name": never;
+}
+export interface __mediaTypes {
+  "#": unknown;
+  "#/Name": unknown;
+}
+export interface __optionalMediaTypes {
+  "#": unknown;
+  "#/Name": unknown;
+}
+export declare namespace __componentModels {}
+export declare namespace __definitionModels {}
+export declare namespace __rootModels {
+  export type Name = {
+    required: __schemas["#/Name"];
+    optional: __optionalSchemas["#/Name"];
+  };
+}
+interface __externalSchemas {}
+"
+`;

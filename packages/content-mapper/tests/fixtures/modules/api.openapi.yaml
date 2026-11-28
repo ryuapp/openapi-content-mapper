@@ -1,0 +1,20 @@
+# Module graph: api -> pet -> address -> pet. 猫🐱
+openapi: 3.1.0
+info: {title: Module references, version: '1'}
+components:
+  schemas:
+    Pet: {$ref: './models/pet.openapi.yaml#/Pet'}
+    Pets: {$ref: './models/pet.openapi.yaml#/Pets'}
+    Defaults: {$ref: './models/pet.openapi.yaml#/Defaults'}
+paths:
+  /defaults:
+    post:
+      requestBody: {$ref: './models/pet.openapi.yaml#/DefaultsBody'}
+      responses: {}
+  /pets:
+    post:
+      parameters:
+        - {$ref: './models/pet.openapi.yaml#/PetFilter'}
+      requestBody: {$ref: './models/pet.openapi.yaml#/PetBody'}
+      responses:
+        '200': {$ref: './models/pet.openapi.yaml#/PetResponse'}

@@ -1,0 +1,78 @@
+openapi: 3.0.3
+info: {title: Explicit parent discriminator mappings, version: '1'}
+paths:
+  /children:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Child'}
+      responses:
+        '200':
+          description: Child
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Child'}
+components:
+  schemas:
+    Child:
+      allOf:
+        - {$ref: '#/components/schemas/Base'}
+        - type: object
+          required: [kind, value]
+          properties:
+            kind: {type: string, default: '#sample.Child'}
+            value: {type: integer}
+            next: {$ref: '#/components/schemas/Child'}
+          discriminator: {propertyName: kind}
+    ChildAlias: {$ref: '#/components/schemas/Child'}
+    Leaf:
+      allOf:
+        - {$ref: '#/components/schemas/Child'}
+        - type: object
+          required: [kind, detail]
+          properties:
+            kind: {type: string, default: '#sample.Leaf'}
+            detail: {type: string}
+          discriminator: {propertyName: kind}
+    OwnDiscriminator:
+      allOf: [{$ref: '#/components/schemas/Base'}]
+      required: [kind]
+      properties:
+        kind: {type: string, default: '#sample.Own'}
+      discriminator: {propertyName: kind}
+    Standalone:
+      type: object
+      properties:
+        kind: {type: string, readOnly: true}
+    Base:
+      type: object
+      required: [id, kind]
+      properties:
+        id: {type: string, readOnly: true}
+        kind: {type: string}
+      discriminator:
+        propertyName: kind
+        mapping:
+          '#sample.Child': '#/components/schemas/Child'
+          'child/alias~#%': '#/components/schemas/ChildAlias'
+          '#sample.Leaf': '#/components/schemas/Leaf'
+          '#sample.Own': '#/components/schemas/OwnDiscriminator'
+          '#sample.Standalone': '#/components/schemas/Standalone'
+    Left:
+      type: object
+      properties:
+        kind: {type: string}
+        next: {$ref: '#/components/schemas/Right'}
+      discriminator:
+        propertyName: kind
+        mapping: {'#sample.Right': '#/components/schemas/Right'}
+    Right:
+      type: object
+      properties:
+        kind: {type: string}
+        next: {$ref: '#/components/schemas/Left'}
+      discriminator:
+        propertyName: kind
+        mapping: {'#sample.Left': '#/components/schemas/Left'}

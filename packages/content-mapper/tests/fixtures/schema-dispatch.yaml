@@ -1,0 +1,53 @@
+openapi: 3.1.0
+info: {title: Schema keyword dispatch, version: '1'}
+paths: {}
+components:
+  schemas:
+    Base:
+      type: object
+      required: [id]
+      properties:
+        id: {type: string}
+    Reference:
+      $ref: '#/components/schemas/Base'
+      description: A reference with annotations only
+      default: {allOf: [], oneOf: [], anyOf: []}
+    Sibling:
+      $ref: '#/components/schemas/Base'
+      properties:
+        extra: {type: number}
+    Literal:
+      const: fixed
+      allOf: []
+      anyOf: []
+      oneOf: []
+    Enum:
+      type: string
+      enum: [alpha, beta]
+      anyOf: []
+    PropertyNames:
+      type: object
+      required: [allOf, anyOf, oneOf]
+      properties:
+        allOf: {type: string}
+        anyOf: {type: number}
+        oneOf: {type: boolean}
+    Large:
+      type: string
+      x-allOf: []
+      x-oneOf: []
+      x-anyOf: []
+      x-a: null
+      x-b: null
+      x-c: null
+      x-d: null
+      x-e: null
+      x-f: null
+      x-g: null
+      x-h: null
+      x-i: null
+      x-j: null
+      x-k: null
+      x-l: null
+      x-m: null
+      x-n: null

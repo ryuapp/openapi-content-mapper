@@ -1,0 +1,14 @@
+openapi: 3.2.0
+info: {title: SIMD code generation boundaries, version: '1'}
+paths: {}
+components:
+  schemas:
+    Escaped:
+      description: "abcdefghijklmno*/still a comment\r\n日本語😀\nfinal * character"
+      type: object
+      required: ['abcdefghijklmno"quoted"\key', controls]
+      properties:
+        'abcdefghijklmno"quoted"\key':
+          const: "abcdefghijklmno\"quoted\"\\tail"
+        controls:
+          const: "abcdefghijklmno\0\a\b\t\n\v\f\r\e\x1fend"

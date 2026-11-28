@@ -1,0 +1,22 @@
+User:
+  $anchor: category
+  type: object
+  required: [id]
+  properties:
+    id: {type: integer}
+    large: {enum: [9007199254740993, -9007199254740993]}
+TagList:
+  type: array
+  items: {type: string}
+NullableTags:
+  type: [array, 'null']
+  items: {type: string}
+ComposedTags:
+  anyOf:
+    - {type: array, items: {type: string}}
+    - {type: 'null'}
+ArrayOrObject:
+  anyOf:
+    - {type: array, items: {type: string}}
+    - {type: object, properties: {id: {type: string}}}
+    - {type: 'null'}

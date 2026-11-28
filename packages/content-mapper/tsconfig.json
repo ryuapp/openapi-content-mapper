@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "tsBuildInfoFile": "./tests/.generated/typecheck.tsbuildinfo",
+    "incremental": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": ["src/**/*.ts", "vite.config.ts", "tests/types/**/*_test.ts"]
+}

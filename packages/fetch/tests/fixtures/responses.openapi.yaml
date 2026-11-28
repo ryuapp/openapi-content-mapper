@@ -1,0 +1,153 @@
+openapi: 3.2.0
+info: { title: Client responses, version: '1' }
+paths:
+  /json:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: { type: object, required: [id], properties: { id: { type: integer } } } }
+  /formats:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: { type: object, required: [normal], properties: { normal: { const: true } } } }
+            'application/problem+json': { schema: { type: object, required: [problem], properties: { problem: { const: true } } } }
+            'APPLICATION/VND.EXAMPLE+JSON ; charset=utf-8': { schema: { type: object, required: [vendor], properties: { vendor: { const: true } } } }
+            'text/plain': { schema: { const: plain } }
+  /json-formats:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: { type: 'null' } }
+            'application/problem+json': { schema: { type: object, required: [error], properties: { error: { const: true } } } }
+  /state:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'text/plain': { schema: { enum: [ready, busy] } }
+        '202':
+          description: Response 202
+          content:
+            'text/plain': { schema: { anyOf: [{ const: pending }, { type: number }] } }
+  /empty:
+    get:
+      responses:
+        '200':
+          description: Response 200
+        '204':
+          description: Response 204
+          content:
+            'application/json': { schema: { type: string } }
+        '205':
+          description: Response 205
+          content:
+            'application/json': { schema: { type: string } }
+        '304':
+          description: Response 304
+          content:
+            'application/json': { schema: { type: string } }
+  /wildcard:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            '*/*': { schema: { type: object, required: [count], properties: { count: { type: integer } } } }
+  /null:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: { type: 'null' } }
+  /never:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: false }
+  /pets:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: { type: object, required: [name], properties: { name: { type: string } } } }
+        '404':
+          description: Response 404
+          content:
+            'application/json': { schema: { type: object, required: [message], properties: { message: { type: string } } } }
+  /precedence:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: { type: object, required: [exact], properties: { exact: { const: true } } } }
+        '404':
+          description: Response 404
+          content:
+            'application/json': { schema: { type: object, required: [missing], properties: { missing: { const: true } } } }
+        '2XX':
+          description: Response 2XX
+          content:
+            'application/json': { schema: { type: object, required: [success], properties: { success: { const: true } } } }
+        '4XX':
+          description: Response 4XX
+          content:
+            'application/json': { schema: { type: object, required: [clientError], properties: { clientError: { const: true } } } }
+        'default':
+          description: Response default
+          content:
+            'application/json': { schema: { type: object, required: [fallback], properties: { fallback: { const: true } } } }
+  /string-status:
+    get:
+      responses:
+        '201':
+          description: Response 201
+          content:
+            'application/problem+json; charset=utf-8': { schema: { type: object, required: [created], properties: { created: { const: true } } } }
+  /plain:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'text/plain': { schema: { type: string } }
+  /unknown:
+    get:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: {} }
+  /unspecified:
+    get: { description: Operation without documented responses }
+  /head:
+    head:
+      responses:
+        '200':
+          description: Response 200
+          content:
+            'application/json': { schema: { type: string } }
+        '400':
+          description: Response 400
+          content:
+            'application/json': { schema: { type: object, required: [error], properties: { error: { type: string } } } }
+        '2XX':
+          description: Response 2XX
+          content:
+            'application/json': { schema: { type: string } }
+        'default':
+          description: Response default
+          content:
+            'application/json': { schema: { type: string } }

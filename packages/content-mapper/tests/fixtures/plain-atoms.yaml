@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info: {title: Plain scalar classification, version: '1'}
+paths: {}
+components:
+  schemas:
+    Atoms:
+      enum: [null, Null, NULL, true, True, TRUE, false, False, FALSE]
+    Words:
+      type: string
+      enum: [nULL, tRUE, fALSE, nulls, truex, falsehood, NaN, Infinity, yes, off]
+    ForcedStrings:
+      type: string
+      enum: ['null', "true", !!str false]
+    Identifiers:
+      type: object
+      required: [none, time, field, nULL, tRUE, fALSE]
+      properties:
+        none: {const: &word none}
+        time: {const: *word}
+        field: {const: !!str true}
+        nULL: {const: Null}
+        tRUE: {const: True}
+        fALSE: {const: FALSE}

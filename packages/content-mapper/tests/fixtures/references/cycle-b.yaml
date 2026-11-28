@@ -1,0 +1,7 @@
+Node:
+  $anchor: _nodeB
+  type: object
+  required: [count]
+  properties:
+    count: {type: integer}
+    next: {$ref: './cycle-a.yaml#nodeA'}

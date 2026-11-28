@@ -1,0 +1,14 @@
+# This file imports pet.openapi.yaml back through an optional property. 猫🐱
+Address:
+  type: object
+  required: [city]
+  properties:
+    city: {type: string}
+    metadata: {}
+    owner: {$ref: '../models/pet.openapi.yaml#/Pet'}
+Meta:
+  schema:
+    type: object
+    required: [traceId]
+    properties:
+      traceId: {type: string}

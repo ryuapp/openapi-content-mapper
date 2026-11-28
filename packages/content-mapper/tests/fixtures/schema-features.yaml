@@ -1,0 +1,343 @@
+openapi: 3.1.0
+info: {title: Schemas, version: '1'}
+paths: {}
+components:
+  schemas:
+    UnderscoreAnchor:
+      $anchor: _node
+      type: string
+    UnderscoreReference:
+      $ref: '#_node'
+    AnchoredNode:
+      $anchor: treeNode
+      type: object
+      properties:
+        value: {type: string}
+        next: {$ref: '#treeNode'}
+    AnchorReference:
+      $ref: '#tree%4Eode'
+    EmptyInferred:
+      properties: {}
+    EmptyExplicit:
+      type: object
+      properties: {}
+    EmptyPatterns:
+      patternProperties: {}
+    EmptyDefs:
+      $defs: {}
+    AdditionalFalse:
+      additionalProperties: false
+    NestedBox:
+      type: object
+      $defs:
+        Node:
+          readOnly: true
+          type: object
+          properties:
+            child: {$ref: '#/components/schemas/NestedBox/$defs/Node'}
+      properties:
+        root: {$ref: '#/components/schemas/NestedBox/$defs/Node'}
+    Node:
+      type: object
+      properties:
+        next: {$ref: '#/components/schemas/Node'}
+        label: {type: string}
+    PatternMap:
+      patternProperties:
+        '^s_': {type: string}
+        '^n_': {type: integer}
+    OpenDictionary:
+      type: object
+      additionalProperties: true
+    ClosedDictionary:
+      type: object
+      required: [id]
+      properties: {id: {type: string}}
+      additionalProperties: false
+    MixedDictionary:
+      type: object
+      additionalProperties: {type: string}
+      patternProperties:
+        '^count_': {type: integer}
+        '^forbidden_': false
+    OpenObject:
+      type: object
+      required: [id]
+      properties: {id: {type: string}}
+      additionalProperties: true
+    Choice:
+      oneOf: [{type: string}, {type: integer}]
+    LongEnum:
+      type: [string, 'null']
+      enum: [red, orange, yellow, green, blue, purple, gray, 猫]
+    LongChoice:
+      oneOf:
+        - {const: a}
+        - {const: b}
+        - {const: c}
+        - {const: d}
+        - {const: e}
+        - {const: f}
+        - {const: g}
+        - {type: object, required: [last], properties: {last: {type: boolean}}}
+    CombinedPrimitives:
+      type: string
+      anyOf: [{type: integer}]
+      oneOf: [{type: boolean}]
+    CombinedNull:
+      type: string
+      oneOf: [{type: 'null'}, {type: integer}]
+    CombinedNullAndAny:
+      type: string
+      anyOf: [{type: boolean}]
+      oneOf: [{type: 'null'}]
+    CombinedFalse:
+      type: string
+      oneOf: [false, {type: integer}]
+    CombinedFalseAndAny:
+      type: string
+      anyOf: [{type: boolean}]
+      oneOf: [false]
+    CombinedTrue:
+      type: string
+      oneOf: [true, {type: integer}]
+    CombinedAllOf:
+      type: string
+      allOf: [{enum: [cat, dog]}]
+      oneOf: [{type: integer}]
+    CombinedObjects:
+      anyOf:
+        - type: object
+          required: [a]
+          properties: {a: {type: integer}}
+        - type: object
+          required: [b]
+          properties: {b: {type: boolean}}
+      oneOf:
+        - type: object
+          required: [marker]
+          properties: {marker: {const: yes}}
+    Animal:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+        mapping:
+          feline: '#/components/schemas/Cat'
+          puppy: '#/components/schemas/Dog'
+          canine: '#/components/schemas/Dog'
+    AnimalAny:
+      anyOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+    AnchoredAnimal:
+      oneOf:
+        - $ref: '#catAnchor'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+        mapping:
+          feline: '#/components/schemas/Cat'
+          canine: '#dogAnchor'
+          kitty: '#cat%41nchor'
+    EncodedAnimal:
+      oneOf:
+        - $ref: '#/components/schemas/Cat~1Name'
+      discriminator:
+        propertyName: kind
+        mapping:
+          feline: '#/components/schemas/Cat%7E1Name'
+    Cat/Name:
+      type: object
+      required: [lives]
+      properties:
+        lives: {type: integer}
+    Cat:
+      $anchor: catAnchor
+      type: object
+      required: [lives]
+      properties:
+        lives: {type: integer}
+    Dog:
+      $anchor: dogAnchor
+      type: object
+      required: [barks]
+      properties:
+        barks: {type: boolean}
+    NullableEnum:
+      enum:
+        - cat
+        -
+    NullableTypedEnum:
+      type: [string, 'null']
+      enum: [cat, dog]
+    OpenStringEnum:
+      type: string
+      enum: [cat, dog]
+      additionalProperties: true
+    ClosedStringEnum:
+      type: string
+      enum: [cat, dog]
+      additionalProperties: false
+    QuotedWords:
+      enum: [don't, 'a,b', can"t]
+    TaggedWords:
+      enum: [!!str true, !!str 1.0, !!str null, !!str 'a,b', !!str]
+    EscapedWords:
+      enum: ["\x41", "\U0001F408", "\N"]
+    NumberEnum:
+      enum: [+5, 0x10, 0o10, .5, 1e2]
+    PreciseFloat:
+      enum: [+0001.0000000000000001, -.5, 2., 1e400]
+    NestedEnum:
+      enum:
+        - - cat
+          - 1
+        - - dog
+          - 2
+    MultilineEnum:
+      enum: [
+        red, # first value
+        blue,
+        green
+      ]
+    PlainLines:
+      enum:
+        - this is
+          a longer value
+        - another
+          value
+    MultilineQuoted:
+      enum:
+        - 'hello
+          world'
+        - "joined\
+          words"
+    Exact:
+      const: {kind: cat, values: [1, true]}
+    EmptyArrayConst:
+      const: []
+    EmptyArrayEnum:
+      enum: [[], [1]]
+    EmptyEnum:
+      enum: []
+    EmptyNullableEnum:
+      type: [string, 'null']
+      enum: []
+    EmptyOpenEnum:
+      type: string
+      enum: []
+      additionalProperties: true
+    Tuple:
+      type: array
+      prefixItems: [{type: string}, {type: integer}]
+    StringList:
+      type: array
+      items: {type: string}
+    RestrictedList:
+      $ref: '#/components/schemas/StringList'
+      items: {enum: [red, blue]}
+    RestrictedTuple:
+      $ref: '#/components/schemas/StringList'
+      prefixItems: [{const: red}]
+    NullableStringList:
+      type: [array, 'null']
+      items: {type: string}
+    RestrictedNullableList:
+      $ref: '#/components/schemas/NullableStringList'
+      items: {enum: [red, blue]}
+    StringOrList:
+      type: [array, string]
+      items: {type: string}
+    RestrictedStringOrList:
+      $ref: '#/components/schemas/StringOrList'
+      items: {enum: [red, blue]}
+    ComposedStringOrList:
+      anyOf:
+        - {type: array, items: {type: string}}
+        - {type: string}
+        - {type: 'null'}
+    RestrictedComposedList:
+      $ref: '#/components/schemas/ComposedStringOrList'
+      items: {enum: [red, blue]}
+    RestrictedComposedWithRequired:
+      $ref: '#/components/schemas/ComposedStringOrList'
+      required: [id]
+      items: {enum: [red, blue]}
+    ArrayOrObject:
+      anyOf:
+        - {type: array, items: {type: string}}
+        - {type: object, properties: {id: {type: string}}}
+        - {type: 'null'}
+    RequiredArrayOrObject:
+      $ref: '#/components/schemas/ArrayOrObject'
+      required: [id]
+      items: {enum: [red, blue]}
+    ArrayWithAdditionalChoice:
+      anyOf:
+        - {type: array, items: {type: string}}
+        - {type: boolean}
+    RestrictedArrayWithChoice:
+      $ref: '#/components/schemas/ArrayWithAdditionalChoice'
+      items: {enum: [red, blue]}
+    Base:
+      type: object
+      properties:
+        id: {type: string}
+        label: {type: string}
+    ObjectWithItems:
+      $ref: '#/components/schemas/Base'
+      items: {type: boolean}
+    RequiredTypedReference:
+      $ref: '#/components/schemas/Base'
+      type: object
+      required: [id]
+    NullableObjectOneOf:
+      type: [object, 'null']
+      oneOf: [{$ref: '#/components/schemas/RequiredTypedReference'}]
+    ObjectStringOrArray:
+      anyOf:
+        - {$ref: '#/components/schemas/Base'}
+        - {type: string}
+        - {type: array, items: {type: string}}
+        - {type: 'null'}
+    TypedObjectUnion:
+      $ref: '#/components/schemas/ObjectStringOrArray'
+      type: object
+    RequiredTypedObjectUnion:
+      $ref: '#/components/schemas/ObjectStringOrArray'
+      type: object
+      required: [id]
+    Intermediate:
+      allOf:
+        - $ref: '#/components/schemas/Base'
+    NestedRequired:
+      required: [id, missing]
+      allOf:
+        - $ref: '#/components/schemas/Intermediate'
+    RequiredReference:
+      $ref: '#/components/schemas/Base'
+      required: [id, extra]
+      properties:
+        extra: {type: boolean}
+    ReferenceWithDefs:
+      $ref: '#/components/schemas/Base'
+      $defs:
+        Extra: {type: boolean}
+    RequiredReferenceWithDefs:
+      $ref: '#/components/schemas/Base'
+      required: [id]
+      $defs:
+        Extra: {type: integer}
+    RequiredComposition:
+      required: [id, local, absent]
+      allOf:
+        - $ref: '#/components/schemas/Base'
+        - type: object
+          required: [own]
+          properties:
+            local: {type: boolean}
+            own: {type: integer}

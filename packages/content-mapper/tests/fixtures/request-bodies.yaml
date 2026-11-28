@@ -1,0 +1,74 @@
+openapi: 3.1.0
+info: {title: Upload API, version: '1'}
+paths:
+  /referenced:
+    post:
+      requestBody: {$ref: '#/components/requestBodies/Message'}
+      responses:
+        200: {$ref: '#/components/responses/Receipt'}
+  /boolean-schemas:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: true
+      responses:
+        200:
+          description: Any JSON value
+          content: {application/json: {schema: true}}
+        400:
+          description: No value matches
+          content: {application/json: {schema: false}}
+        415:
+          description: Unspecified binary data
+          content: {application/octet-stream: {}}
+  /messages:
+    post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message]
+              properties:
+                message: {type: string}
+          text/plain:
+            schema: {type: string}
+      responses:
+        204: {description: Accepted}
+  /uploads:
+    post:
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file: {type: string, format: binary}
+                caption: {type: string}
+      responses:
+        201: {description: Created, content: {application/json: {schema: {type: string}}}}
+        400: {description: Invalid, content: {application/json: {schema: {type: string}}}}
+components:
+  requestBodies:
+    Message:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              message: {type: string, default: hello}
+  responses:
+    Receipt:
+      description: A receipt
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              accepted: {type: boolean, default: true}

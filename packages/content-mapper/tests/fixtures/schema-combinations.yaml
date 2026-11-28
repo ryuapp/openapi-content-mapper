@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info: {title: Schema combinations, version: '1'}
+paths: {}
+components:
+  schemas:
+    CombinedNull:
+      type: string
+      oneOf: [{type: 'null'}, {type: integer}]
+    CombinedNullAndAny:
+      type: string
+      anyOf: [{type: boolean}]
+      oneOf: [{type: 'null'}]
+    CombinedFalse:
+      type: string
+      oneOf: [false, {type: integer}]
+    CombinedFalseAndAny:
+      type: string
+      anyOf: [{type: boolean}]
+      oneOf: [false]
+    CombinedTrue:
+      type: string
+      oneOf: [true, {type: integer}]
+    EmptyArrayConst:
+      const: []
+    EmptyArrayEnum:
+      enum: [[], [1]]
+    EmptyEnum:
+      enum: []
+    EmptyNullableEnum:
+      type: [string, 'null']
+      enum: []
+    EmptyOpenEnum:
+      type: string
+      enum: []
+      additionalProperties: true
+    OpenDictionary:
+      type: object
+      additionalProperties: true
+    ClosedDictionary:
+      type: object
+      required: [id]
+      properties: {id: {type: string}}
+      additionalProperties: false
+    MixedDictionary:
+      type: object
+      additionalProperties: {type: string}
+      patternProperties:
+        '^count_': {type: integer}
+        '^forbidden_': false
+    OpenObject:
+      type: object
+      required: [id]
+      properties: {id: {type: string}}
+      additionalProperties: true

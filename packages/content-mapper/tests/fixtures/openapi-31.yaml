@@ -1,0 +1,55 @@
+openapi: 3.1.0
+info: {title: OpenAPI 3.1 types, version: '1'}
+paths:
+  /entries/{id}:
+    parameters:
+      - {name: id, in: path, required: true, schema: {type: integer}}
+    get:
+      operationId: getEntry
+      parameters:
+        - {$ref: '#/components/parameters/Filter'}
+      responses:
+        '200': {$ref: '#/components/responses/Entry'}
+    post:
+      operationId: createEntry
+      requestBody: {$ref: '#/components/requestBodies/Entry'}
+      responses:
+        '204': {description: Created}
+components:
+  schemas:
+    NullableString: {type: [string, 'null']}
+    NullableEnum: {type: [string, 'null'], enum: [active, inactive, null]}
+    NullableArray: {type: [array, 'null'], items: {type: integer}}
+    Entry:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: integer, readOnly: true}
+        name: {type: [string, 'null']}
+        secret: {type: string, writeOnly: true}
+        state: {$ref: '#/components/schemas/NullableEnum'}
+        children: {type: array, items: {$ref: '#/components/schemas/Entry'}}
+    Extended:
+      allOf:
+        - {$ref: '#/components/schemas/Entry'}
+        - {type: object, required: [count], properties: {count: {type: integer}}}
+    Pet:
+      oneOf:
+        - {$ref: '#/components/schemas/Cat'}
+        - {$ref: '#/components/schemas/Dog'}
+      discriminator: {propertyName: kind, mapping: {cat: '#/components/schemas/Cat', dog: '#/components/schemas/Dog'}}
+    Cat: {type: object, required: [kind, meow], properties: {kind: {type: string, enum: [cat]}, meow: {type: boolean}}}
+    Dog: {type: object, required: [kind, bark], properties: {kind: {type: string, enum: [dog]}, bark: {type: boolean}}}
+  parameters:
+    Filter: {name: filter, in: query, schema: {type: [string, 'null']}}
+  headers:
+    Count: {schema: {type: integer}}
+  responses:
+    Entry:
+      description: Entry
+      headers: {X-Count: {$ref: '#/components/headers/Count'}}
+      content: {application/json: {schema: {$ref: '#/components/schemas/Entry'}}}
+  requestBodies:
+    Entry:
+      required: true
+      content: {application/json: {schema: {$ref: '#/components/schemas/Entry'}}}

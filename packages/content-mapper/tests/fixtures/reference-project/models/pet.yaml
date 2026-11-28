@@ -1,0 +1,1 @@
+Pet: {type: object, properties: {id: {$ref: '../id.yaml#Id'}}}

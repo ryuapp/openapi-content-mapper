@@ -1,0 +1,21 @@
+Item:
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema: {type: string}
+    - $ref: './parameters.yaml#/SharedPage'
+  get:
+    operationId: getExternalUser
+    parameters:
+      - $ref: './parameters.yaml#/RequiredPage'
+    responses:
+      '200':
+        description: User
+        content:
+          application/json:
+            schema: {$ref: './user.yaml#category'}
+  post:
+    operationId: updateExternalUser
+    responses:
+      '204': {description: Updated}

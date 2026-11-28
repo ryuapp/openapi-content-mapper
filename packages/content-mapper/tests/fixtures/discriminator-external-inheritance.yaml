@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info: {title: External discriminator inheritance, version: '1'}
+paths:
+  /child:
+    get:
+      responses:
+        '200':
+          description: Locally extended schema
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Child'}
+  /special:
+    get:
+      responses:
+        '200':
+          description: Externally extended schema
+          content:
+            application/json:
+              schema: {$ref: './references/inherited-base.yaml#/Special'}
+components:
+  schemas:
+    Child:
+      allOf:
+        - {$ref: './references/inherited-base.yaml#/Base'}
+        - type: object
+          required: [count]
+          properties:
+            count: {type: integer}

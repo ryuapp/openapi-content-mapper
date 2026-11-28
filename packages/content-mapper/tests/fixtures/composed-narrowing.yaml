@@ -1,0 +1,157 @@
+openapi: 3.1.0
+info:
+  title: Composed narrowing
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Named:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+    Numbered:
+      type: object
+      required: [id]
+      properties:
+        id: { type: number }
+    Common:
+      type: object
+      properties:
+        enabled: { type: boolean }
+    Exclusive:
+      oneOf:
+        - allOf:
+            - $ref: "#/components/schemas/Named"
+            - $ref: "#/components/schemas/Common"
+        - allOf:
+            - $ref: "#/components/schemas/Numbered"
+            - $ref: "#/components/schemas/Common"
+    Exclusion:
+      type: object
+      properties:
+        group: { type: string }
+        include: { type: boolean }
+        exclude: { type: boolean }
+      required: [group]
+      not:
+        type: object
+        anyOf:
+          - required: [include]
+          - type: object
+            required: [exclude]
+    ChannelSettings:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+        label: { type: string }
+      additionalProperties: false
+    UpdateSettings:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        first:
+          $ref: "#/components/schemas/ChannelSettings"
+        second:
+          allOf:
+            - $ref: "#/components/schemas/ChannelSettings"
+        label: { type: string }
+      not:
+        type: object
+        required: [first, second]
+        properties:
+          first:
+            type: object
+            required: [enabled]
+            properties:
+              enabled: { const: false }
+          second:
+            type: object
+            required: [enabled]
+            properties:
+              enabled: { const: false }
+    OptionalSettings:
+      type: object
+      properties:
+        channel:
+          type: object
+          properties:
+            enabled: { type: boolean }
+      not:
+        type: object
+        required: [channel]
+        properties:
+          channel:
+            type: object
+            required: [enabled]
+            properties:
+              enabled: { const: false }
+    FiniteItems:
+      type: integer
+      format: int32
+      oneOf:
+        - const: 0
+        - const: 1
+    UniqueReference:
+      type: [array, "null"]
+      minItems: 1
+      uniqueItems: true
+      items:
+        $ref: "#/components/schemas/FiniteItems"
+    UniqueEnum:
+      type: array
+      maxItems: 2
+      uniqueItems: true
+      items:
+        type: string
+        enum: [a, b, c, d]
+    ImpossibleUnique:
+      type: array
+      minItems: 3
+      uniqueItems: true
+      items:
+        enum: [a, b]
+    LargeUnique:
+      type: array
+      maxItems: 2
+      uniqueItems: true
+      items:
+        enum: [a, b, c, d, e]
+    UpToTen:
+      type: array
+      maxItems: 10
+      items: { type: string }
+    ExactlyTen:
+      type: array
+      minItems: 10
+      maxItems: 10
+      items: { type: string }
+    UpToEleven:
+      type: array
+      maxItems: 11
+      items: { type: string }
+    NonemptyName:
+      type: string
+      minLength: 1
+      maxLength: 64
+    Dictionary:
+      type: object
+      propertyNames:
+        $ref: "#/components/schemas/NonemptyName"
+      additionalProperties: { type: string }
+    ImplicitDictionary:
+      propertyNames:
+        minLength: 1
+    RefinedDictionary:
+      $ref: "#/components/schemas/Named"
+      propertyNames:
+        minLength: 1
+    RequiredEmptyName:
+      type: object
+      propertyNames:
+        minLength: 1
+      required: [""]
+      properties:
+        "": { type: boolean }

@@ -1,0 +1,75 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`inherited parameter types reference the current path item in every generation mode 1`] = `
+[
+  [
+    "get: {",
+    "parameters: components["pathItems"]["Shared"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/pets/{id}"]["parameters"];",
+  ],
+  [
+    "post: {",
+    "parameters: paths["/pets/{id}"]["parameters"];",
+  ],
+  [
+    ""COPY": {",
+    "parameters: paths["/pets/{id}"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/shared/{id}"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/selector"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/pets/\\"quoted🐾/{id}"]["parameters"];",
+  ],
+  [
+    "post: {",
+    "parameters: webhooks["petUpdated"]["parameters"];",
+  ],
+]
+`;
+
+exports[`inherited parameter types reference the current path item in every generation mode 2`] = `
+[
+  [
+    "get: {",
+    "parameters: components["pathItems"]["Shared"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/pets/{id}"]["parameters"];",
+  ],
+  [
+    "post: {",
+    "parameters: paths["/pets/{id}"]["parameters"];",
+  ],
+  [
+    ""COPY": {",
+    "parameters: paths["/pets/{id}"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/shared/{id}"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/selector"]["parameters"];",
+  ],
+  [
+    "get: {",
+    "parameters: paths["/pets/\\"quoted🐾/{id}"]["parameters"];",
+  ],
+  [
+    "post: {",
+    "parameters: webhooks["petUpdated"]["parameters"];",
+  ],
+]
+`;
