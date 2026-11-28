@@ -157,6 +157,6 @@ await api("/upload", {
 
 If you're migrating from `openapi-fetch`, ask your AI assistant to read the [migration guide](./MIGRATION.md).
 
-## Licence
+## License
 
 [MIT-0](LICENSE)

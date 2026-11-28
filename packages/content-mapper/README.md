@@ -10,7 +10,7 @@ npm i openapi-content-mapper
 
 ## Usage
 
-Add the mapper in your project's `tsconfig.json`:
+Add `openapi-content-mapper` to `contentMappers` in your project's `tsconfig.json`:
 
 ```jsonc
 {
@@ -24,7 +24,7 @@ Add the mapper in your project's `tsconfig.json`:
 ```
 
 > [!NOTE]
-> Content mappers restrictions prevent using `.json` files. This library recommends `.openapi.yaml`, but also supports `.openapi.jsonc` as an alternative to `.json`.
+> TypeScript does not allow content mappers for `.json` files. This library recommends `.openapi.yaml` but also supports `.openapi.jsonc` as an alternative to `.json`.
 
 Run the following command to type-check your project using TypeScript 7.1 or later:
 
@@ -50,7 +50,7 @@ See the [official fetch client example](https://github.com/ryuapp/openapi-conten
 
 ## External references
 
-If your schema uses external references, list all referenced files, including transitive dependencies, in the mapper's `options.referenceFiles` in `tsconfig.json`.
+If your schema uses external references, list all referenced files, including transitive dependencies, under `options.referenceFiles` in `tsconfig.json`.
 
 ```json
 {
@@ -66,7 +66,7 @@ Paths in `referenceFiles` are relative to `tsconfig.json`. Each `$ref` is resolv
 
 ## Inline repeated types
 
-By default, the mapper can share repeated anonymous object types through private aliases such as `__Type0`. Set `options.experimentalInlineCommonTypes` to `true` to show those types inline. The generated file starts with `paths`, so you can read a route's parameters and response headers together.
+By default, generated types can reuse private aliases such as `__Type0` for repeated anonymous object types. Set `options.experimentalInlineCommonTypes` to `true` to show those types inline. The generated file starts with `paths`, so you can read a route's parameters and response headers together.
 
 For large schemas, inlining repeated types increases the size of the generated TypeScript and can slow down type checking.
 
@@ -81,8 +81,8 @@ For large schemas, inlining repeated types increases the size of the generated T
 ## Limitations
 
 - External `$ref` targets must be available as local files.
-- If the limits for the number of items or properties are small, the generated types are narrowed down; otherwise, it falls back to broader types.
+- Generated types reflect small limits on the number of array items or object properties. Larger limits produce broader types.
 
-## Licence
+## License
 
 [MIT-0](LICENSE)

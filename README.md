@@ -9,7 +9,7 @@ Import OpenAPI schemas directly as TypeScript types.
 
 ## Usage
 
-Add the content mapper in your project's `tsconfig.json`:
+Add the content mapper to your project's `tsconfig.json`:
 
 ```jsonc
 {
@@ -60,11 +60,11 @@ if (res.status === 200) {
 
 To learn more, see the [`@openapi-content-mapper/fetch` README](packages/fetch/README.md).
 
-## Prior arts
+## Prior art
 
 This project is a spiritual successor to [`openapi-typescript`](https://github.com/openapi-ts/openapi-typescript).
 The generated types follow the design of `openapi-typescript`, and the `paths` type also works with [`openapi-fetch`](https://openapi-ts.dev/openapi-fetch/).
 
-## Licence
+## License
 
 [MIT-0](LICENSE)
