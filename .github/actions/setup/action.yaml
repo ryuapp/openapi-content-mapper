@@ -13,7 +13,7 @@ runs:
     - uses: jdx/mise-action@v5.3.0
       with:
         cache: ${{ inputs.cache }}
-        cache_key: "{{default}}-node-${{ env.MISE_NODE_VERSION || 'pinned' }}"
+        cache_key: "{{default}}-${{ env.MISE_ENV || 'default' }}"
     - uses: voidzero-dev/setup-vp@v1.22.0
       with:
         node-manager: false

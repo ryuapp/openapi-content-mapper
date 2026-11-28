@@ -19,7 +19,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     env:
-      MISE_NODE_VERSION: ${{ matrix.node }}
+      MISE_ENV: ${{ matrix.mise_env }}
     strategy:
       fail-fast: false
       matrix:
@@ -28,6 +28,7 @@ jobs:
         include:
           - os: ubuntu-latest
             node: "26"
+            mise_env: node26
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: $/.github/actions/setup
