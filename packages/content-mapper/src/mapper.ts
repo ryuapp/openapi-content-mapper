@@ -881,15 +881,7 @@ function transformDocument(
   // Deferring URI normalization avoids a JavaScript object round trip for local documents.
   let result = project?.documents.size
     ? undefined
-    : callCore(
-        content,
-        fileName,
-        generate,
-        inlineTypes,
-        positionEncoding,
-        positionEncoding,
-        wire,
-      );
+    : callCore(content, fileName, generate, inlineTypes, positionEncoding, positionEncoding, wire);
   if (Buffer.isBuffer(result)) {
     return result;
   }
