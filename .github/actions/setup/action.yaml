@@ -2,6 +2,9 @@ name: Setup
 description: Set up Node.js, pnpm and Zig with mise, then install dependencies with Vite+.
 
 inputs:
+  mise_env:
+    description: Additional mise environment to activate for this job.
+    required: false
   cache:
     description: Enable tool, dependency and Zig build caches.
     required: false
@@ -12,8 +15,9 @@ runs:
   steps:
     - uses: jdx/mise-action@v5.3.0
       with:
+        mise_env: ${{ inputs.mise_env }}
         cache: ${{ inputs.cache }}
-        cache_key: "{{default}}-${{ env.MISE_ENV || 'default' }}"
+        cache_key: "{{default}}-${{ inputs.mise_env || 'default' }}"
     - uses: voidzero-dev/setup-vp@v1.22.0
       with:
         node-manager: false

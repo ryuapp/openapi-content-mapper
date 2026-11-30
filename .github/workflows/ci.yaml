@@ -18,8 +18,6 @@ jobs:
     name: Test (${{ matrix.os }}, Node ${{ matrix.node }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
-    env:
-      MISE_ENV: ${{ matrix.mise_env }}
     strategy:
       fail-fast: false
       matrix:
@@ -32,6 +30,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: $/.github/actions/setup
+        with:
+          mise_env: ${{ matrix.mise_env }}
       - name: Test
         run: vp run test
 
