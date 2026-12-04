@@ -1,0 +1,16 @@
+core:changelogs:
+  - content: "---\npackages:\n  openapi-content-mapper:\n    type: patch\n  \"@openapi-content-mapper/fetch\":\n    type: patch\n---\n\n### Prepare initial release\n"
+    filename: 2026-12-04-mx95895f.md
+    v: 0.0.0
+core:packages:
+  - changelogIds:
+      - 2026-12-04-mx95895f.md
+    id: npm:@openapi-content-mapper/fetch
+    updated: true
+  - changelogIds:
+      - 2026-12-04-mx95895f.md
+    id: npm:openapi-content-mapper
+    updated: true
+npm:packages:
+  - id: npm:@openapi-content-mapper/fetch
+  - id: npm:openapi-content-mapper
