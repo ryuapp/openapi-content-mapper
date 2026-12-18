@@ -422,7 +422,7 @@ pub const Document = struct {
         if (self.kind(id) != .object) return null;
         return self.object(id).get(key);
     }
-    pub inline fn fieldKnown(self: *const Document, id: NodeId, comptime key: []const u8) ?NodeId {
+    pub fn fieldKnown(self: *const Document, id: NodeId, comptime key: []const u8) ?NodeId {
         if (self.kind(id) != .object) return null;
         return self.object(id).getKnown(key);
     }
@@ -540,30 +540,23 @@ pub const ObjectView = struct {
         const tag = comptime keyword(key);
         if (!self.mayHaveKeywords(@as(u64, 1) << @intCast(@backingInt(tag)))) return null;
         if (tag == .other) return self.get(key);
-        const len = self.range.len;
-        if (len > 16) return self.getIndexed(key);
-        const tags = self.document.members.items(.keyword)[self.range.start..];
-        const values_ = self.values();
-        if (len >= 2 and tags.len >= 8) {
-            const bytes = std.mem.sliceAsBytes(tags);
-            const repeated = @as(u64, @backingInt(tag)) * 0x0101010101010101;
-            const first = matchingKeywordByte(bytes[0..8], repeated);
-            if (first < @min(len, 8)) return values_[first];
-            if (len <= 8) return null;
-            if (tags.len >= 16) {
-                const second = 8 + matchingKeywordByte(bytes[8..16], repeated);
-                return if (second < len) values_[second] else null;
-            }
+        if (self.range.len > 16) return self.getIndexed(key);
+        return self.findTag(tag);
+    }
+    noinline fn findTag(self: ObjectView, tag: Keyword) ?NodeId {
+        const start = self.range.start;
+        const tags = self.document.members.items(.keyword)[start..];
+        if (tags.len >= 16) {
+            const V = @Vector(16, u8);
+            const block = @as(*align(1) const V, @ptrCast(tags.ptr)).*;
+            const matches: u16 = @bitCast(block == @as(V, @splat(@backingInt(tag))));
+            const offset = @ctz(matches);
+            return if (offset < self.range.len) self.document.members.items(.value)[start + offset] else null;
         }
-        for (tags[0..len], values_) |candidate, child| {
-            if (candidate == tag) return child;
+        for (tags[0..self.range.len], 0..) |candidate, i| {
+            if (candidate == tag) return self.document.members.items(.value)[start + i];
         }
         return null;
-    }
-    inline fn matchingKeywordByte(bytes: *const [8]u8, repeated: u64) usize {
-        const xor = std.mem.readInt(u64, bytes, .little) ^ repeated;
-        const matches = (xor -% 0x0101010101010101) & ~xor & 0x8080808080808080;
-        return @ctz(matches) / 8;
     }
     fn getIndexed(self: ObjectView, key: []const u8) ?NodeId {
         return self.document.large_members.getAdapted(key, MemberLookupContext{

@@ -414,7 +414,9 @@ fn preparePlain(allocator: Allocator, raw_lines: *RawLines, text: []const u8, ba
 
 fn prepareQuoted(allocator: Allocator, raw_lines: *RawLines, text: []const u8, raw: []const u8, n: usize, colon: ?usize, block_indicator: []const u8) ![]const u8 {
     var joined: std.ArrayList(u8) = .empty;
-    try joined.appendSlice(allocator, trimQuotedLine(raw[@intFromPtr(text.ptr) - @intFromPtr(raw.ptr) ..], block_indicator[0] == '"'));
+    const double = block_indicator[0] == '"';
+    var part = trimQuotedLine(raw[@intFromPtr(text.ptr) - @intFromPtr(raw.ptr) ..], double);
+    try joined.appendSlice(allocator, part);
     var blanks: usize = 0;
     while (true) {
         const continuation_line = raw_lines.next() orelse return error.InvalidYaml;
@@ -426,18 +428,16 @@ fn prepareQuoted(allocator: Allocator, raw_lines: *RawLines, text: []const u8, r
         }
         if (spaces == 0 and documentMarker(continuation)) return error.InvalidYaml;
         if (spaces < n or (spaces == n and (colon != null or sequenceItem(text)))) return error.InvalidYaml;
-        var backslashes: usize = 0;
-        while (backslashes < joined.items.len and joined.items[joined.items.len - 1 - backslashes] == '\\') : (backslashes += 1) {}
-        const escaped = block_indicator[0] == '"' and backslashes % 2 == 1;
+        const escaped = double and (part.len - std.mem.trimEnd(u8, part, "\\").len) % 2 == 1;
         if (escaped) _ = joined.pop();
         if (blanks > 0) {
             for (0..blanks) |_| try joined.appendSlice(allocator, if (block_indicator[0] == '"') "\\n" else "\n");
         } else if (!escaped) try joined.append(allocator, ' ');
         blanks = 0;
-        try joined.appendSlice(allocator, trimQuotedLine(std.mem.trimStart(u8, continuation[spaces..], " \t"), block_indicator[0] == '"'));
-        const indicator_start = @intFromPtr(block_indicator.ptr) - @intFromPtr(text.ptr);
-        if (quotedEnd(joined.items, indicator_start)) |end| {
-            if (colon == null and byte_string.startsWith(std.mem.trimStart(u8, joined.items[end..], " \t"), ":")) return error.InvalidYaml;
+        part = trimQuotedLine(std.mem.trimStart(u8, continuation[spaces..], " \t"), double);
+        try joined.appendSlice(allocator, part);
+        if (quotedContentEnd(part, 0, block_indicator[0])) |end| {
+            if (colon == null and byte_string.startsWith(std.mem.trimStart(u8, part[end..], " \t"), ":")) return error.InvalidYaml;
             break;
         }
     }
@@ -706,11 +706,15 @@ fn quoteClosed(s: []const u8) bool {
 // Skip a quoted token as a whole. Ordinary bytes inside strings need no
 // nesting, comment, or quote-start checks in the surrounding scanners.
 fn quotedEnd(s: []const u8, start: usize) ?usize {
-    return if (s[start] == '"') quotedEndWith(s, start, '"') else quotedEndWith(s, start, '\'');
+    return quotedContentEnd(s, start + 1, s[start]);
+}
+
+fn quotedContentEnd(s: []const u8, start: usize, quote: u8) ?usize {
+    return if (quote == '"') quotedEndWith(s, start, '"') else quotedEndWith(s, start, '\'');
 }
 
 fn quotedEndWith(s: []const u8, start: usize, comptime quote: u8) ?usize {
-    var i: usize = start + 1;
+    var i: usize = start;
     while (i < s.len) : (i += 1) {
         i = findAny(s, i, if (quote == '"') "\"\\" else "'");
         if (i == s.len) return null;
@@ -2095,6 +2099,24 @@ test "multiline quoted scalars fold lines and preserve paragraphs" {
     try std.testing.expectEqualStrings("hello world", value.object.get("first").?.string);
     try std.testing.expectEqualStrings("hello\nworld", value.object.get("second").?.string);
     try std.testing.expectEqualStrings("joinedwords", value.object.get("third").?.string);
+}
+
+test "continued quoted scalars preserve escapes across folded line breaks" {
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const source =
+        \\double: "a\
+        \\  \\\
+        \\  \"b
+        \\
+        \\  c" # trailing comment
+        \\single: 'a''
+        \\  ''b''
+        \\  c'
+    ;
+    const value = try parse(arena.allocator(), source);
+    try std.testing.expectEqualStrings("a\\\"b\nc", value.object.get("double").?.string);
+    try std.testing.expectEqualStrings("a' 'b' c", value.object.get("single").?.string);
 }
 
 test "explicit string tags preserve plain and quoted scalars" {

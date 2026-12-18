@@ -228,6 +228,7 @@ pub fn nonAscii(s: []const u8, start: usize) usize {
 }
 
 pub fn unescapeRpcInput(bytes: []u8) ?usize {
+    const std = @import("std");
     var read: usize = 0;
     var written: usize = 0;
     while (read < bytes.len) {
@@ -253,8 +254,13 @@ pub fn unescapeRpcInput(bytes: []u8) ?usize {
         };
         if (end == bytes.len) break;
         if (bytes[end] != '\\' or end + 1 == bytes.len) return null;
+        if (std.mem.startsWith(u8, bytes[end..], "\\r\\n")) {
+            bytes[written..][0..2].* = .{ '\r', '\n' };
+            written += 2;
+            read = end + 4;
+            continue;
+        }
         if (bytes[end + 1] == 'u') {
-            const std = @import("std");
             if (bytes.len - end < 6) return null;
             var unit: u16 = 0;
             for (bytes[end + 2 ..][0..4]) |digit| unit = (unit << 4) | (std.fmt.charToDigit(digit, 16) catch return null);
@@ -296,14 +302,14 @@ test "RPC input compaction preserves adjacent escapes at every vector offset" {
             var prefix: [34]u8 = undefined;
             for (0..17) |i| @memcpy(prefix[2 * i ..][0..2], "\\n");
             const middle: [31]u8 = @splat('x');
-            const tail = "\\u732b\\t\\\\end";
+            const tail = "\\r\\n\\r\\t\\n\\\\r\\\\n\\u732b\\t\\\\end";
             var buffer: [prefix.len + middle.len + tail.len]u8 = undefined;
             const input = try std.mem.print(&buffer, "{s}{s}{s}", .{ prefix[0 .. 2 * gap], middle[0..offset], tail });
             const len = unescapeRpcInput(input).?;
             const newlines: [17]u8 = @splat('\n');
             try std.testing.expectEqualSlices(u8, newlines[0..gap], buffer[0..gap]);
             try std.testing.expectEqualSlices(u8, middle[0..offset], buffer[gap..][0..offset]);
-            try std.testing.expectEqualStrings("猫\t\\end", buffer[gap + offset .. len]);
+            try std.testing.expectEqualStrings("\r\n\r\t\n\\r\\n猫\t\\end", buffer[gap + offset .. len]);
         }
     }
 }
