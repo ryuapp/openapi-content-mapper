@@ -46,7 +46,7 @@ test("referenced parameter objects and client bodies use input defaults", () => 
 
   expectTypeOf<NonNullable<Filter>>().toEqualTypeOf<Input>();
   const api = createClient<paths>();
-  void api("/records", { method: "POST", body: { name: "record", active: true } });
+  void api.request("/records", { method: "POST", body: { name: "record", active: true } });
 });
 
 test("client event components use regular component types", () => {

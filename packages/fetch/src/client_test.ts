@@ -4,7 +4,9 @@ import { createClient } from "./client.ts";
 test("a missing method rejects before dispatch", async () => {
   const fetcher = vi.fn<typeof fetch>();
   const api = createClient({ fetch: fetcher });
-  await expect(api("/health", {})).rejects.toThrow(new TypeError("A request method is required."));
+  await expect(api.request("/health", {})).rejects.toThrow(
+    new TypeError("A request method is required."),
+  );
   assert.strictEqual(fetcher.mock.calls.length, 0);
 });
 
@@ -13,6 +15,7 @@ test("all standard methods use the default fetch and forward their method", asyn
   const globalFetch = vi.spyOn(globalThis, "fetch").mockImplementation(fetcher);
   try {
     const client = createClient();
+    assert.deepStrictEqual(Object.keys(client), ["request"]);
     for (const method of [
       "GET",
       "POST",
@@ -25,7 +28,7 @@ test("all standard methods use the default fetch and forward their method", asyn
       "QUERY",
     ]) {
       // oxlint-disable-next-line no-await-in-loop -- Check the recorded request before the next method runs.
-      await client("/health", { method });
+      await client.request("/health", { method });
       const [url, init] = fetcher.mock.lastCall;
       assert.strictEqual(url, "/health");
       assert.strictEqual(init.method, method);
@@ -54,7 +57,7 @@ test("client returns the exact native response without consuming success or erro
       ));
     },
   });
-  const ok = await client("/pets", { method: "GET", params: { query: { limit: 2 } } });
+  const ok = await client.request("/pets", { method: "GET", params: { query: { limit: 2 } } });
   assert.strictEqual(ok, supplied);
   assert.ok(ok instanceof Response);
   assert.strictEqual(ok.ok, true);
@@ -64,7 +67,7 @@ test("client returns the exact native response without consuming success or erro
   assert.strictEqual(ok.bodyUsed, false);
   assert.deepStrictEqual(await ok.json(), { ok: true });
   await expect(ok.json()).rejects.toThrow(TypeError);
-  const failure = await client("/pets", { method: "GET" });
+  const failure = await client.request("/pets", { method: "GET" });
   assert.strictEqual(failure, supplied);
   assert.strictEqual(failure.status, 400);
   assert.strictEqual(failure.ok, false);
@@ -85,7 +88,7 @@ test("streaming responses are returned before the stream closes", { timeout: 100
   });
   const supplied = new Response(stream);
   const client = createClient({ fetch: async () => supplied });
-  const response = await client("/stream", { method: "GET" });
+  const response = await client.request("/stream", { method: "GET" });
   assert.strictEqual(response, supplied);
   assert.strictEqual(response.body, stream);
   assert.strictEqual(response.bodyUsed, false);
@@ -110,8 +113,8 @@ test.each([
   const client = createClient({ fetch: fetcher });
   const result =
     method === "GET"
-      ? client("/pets", { method: "GET" })
-      : client("/pets", { method: "POST", body: { name: "Demo" } });
+      ? client.request("/pets", { method: "GET" })
+      : client.request("/pets", { method: "POST", body: { name: "Demo" } });
   await expect(result).rejects.toBe(error);
   assert.strictEqual(fetcher.mock.calls.length, 1);
 });
@@ -125,7 +128,7 @@ test("client expands paths, encodes query, and serializes JSON bodies", async ()
       return new Response(null, { status: 204 });
     },
   });
-  const result = await api("/pets/{id}", {
+  const result = await api.request("/pets/{id}", {
     method: "POST",
     headers: { authorization: "Bearer x" },
     params: { path: { id: "a/b" }, query: { tag: ["one", "two words"] } },
@@ -138,7 +141,9 @@ test("client expands paths, encodes query, and serializes JSON bodies", async ()
   assert.strictEqual(call.init.body, '{"name":"Demo"}');
   assert.strictEqual(result.status, 204);
   assert.strictEqual(result.body, null);
-  await expect(api("/pets/{id}", { method: "GET" })).rejects.toThrow(/Missing path parameter/);
+  await expect(api.request("/pets/{id}", { method: "GET" })).rejects.toThrow(
+    /Missing path parameter/,
+  );
 });
 
 test("custom fetch applies current authentication while preserving request headers", async () => {
@@ -152,12 +157,12 @@ test("custom fetch applies current authentication while preserving request heade
       return new Response(null, { status: 204 });
     },
   });
-  await api("/pets", {
+  await api.request("/pets", {
     method: "GET",
     headers: { "x-request": "kept", "x-parameter": "present" },
   });
   token = "second";
-  await api("/pets", { method: "GET" });
+  await api.request("/pets", { method: "GET" });
   assert.strictEqual(calls[0].get("authorization"), "Bearer first");
   assert.strictEqual(calls[0].get("x-request"), "kept");
   assert.strictEqual(calls[0].get("x-parameter"), "present");
@@ -168,10 +173,10 @@ test("invalid header names and multiline values reject before custom fetch", asy
   const fetcher = vi.fn<typeof fetch>(async () => new Response());
   const api = createClient({ fetch: fetcher });
   await expect(
-    api("/pets", { method: "GET", headers: { "invalid name": "value" } }),
+    api.request("/pets", { method: "GET", headers: { "invalid name": "value" } }),
   ).rejects.toThrow(TypeError);
   await expect(
-    api("/pets", { method: "GET", headers: { "x-note": "one\r\ntwo" } }),
+    api.request("/pets", { method: "GET", headers: { "x-note": "one\r\ntwo" } }),
   ).rejects.toThrow(TypeError);
   expect(fetcher).not.toHaveBeenCalled();
 });
@@ -188,17 +193,17 @@ test("concurrent requests keep credentials and bodies scoped to each call", asyn
   });
   const api = createClient({ baseUrl: "https://example.test", fetch: fetcher });
   const [first, second, anonymous] = await Promise.all([
-    api("/pets", {
+    api.request("/pets", {
       method: "POST",
       headers: { authorization: "Bearer first", cookie: "session=first" },
       body: { name: "first" },
     }),
-    api("/pets", {
+    api.request("/pets", {
       method: "POST",
       headers: { authorization: "Bearer second" },
       body: { name: "second" },
     }),
-    api("/pets", { method: "GET" }),
+    api.request("/pets", { method: "GET" }),
   ]);
   assert.deepStrictEqual(await first.json(), {
     authorization: "Bearer first",
@@ -223,7 +228,7 @@ test("native headers, credentials and request controls reach fetch", async () =>
       return new Response(null);
     },
   });
-  await client("/items", {
+  await client.request("/items", {
     method: "POST",
     headers,
     credentials: "include",
@@ -252,7 +257,7 @@ test("client serializes query objects and JSON bodies while preserving native he
       return new Response('"ok"', { headers: { "content-type": "application/json" } });
     },
   });
-  const result = await api("/pets", {
+  const result = await api.request("/pets", {
     method: "POST",
     headers: { cookie: "session=existing" },
     params: { query: { filter: { name: "a b", retired: false } } },
@@ -262,7 +267,11 @@ test("client serializes query objects and JSON bodies while preserving native he
   assert.strictEqual(call.init.headers.get("cookie"), "session=existing");
   assert.strictEqual(call.init.body, '"Demo"');
   assert.strictEqual(await result.json(), "ok");
-  await api("/pets", { method: "POST", headers: { "content-type": "text/plain" }, body: "plain" });
+  await api.request("/pets", {
+    method: "POST",
+    headers: { "content-type": "text/plain" },
+    body: "plain",
+  });
   assert.strictEqual(call.init.body, "plain");
 });
 
@@ -277,7 +286,7 @@ test("native multipart bodies work with custom parameter serializers", async () 
   });
   const form = new FormData();
   form.set("name", "Demo");
-  await api("/pets/{id}", {
+  await api.request("/pets/{id}", {
     method: "POST",
     params: { path: { id: "one" }, query: { tag: ["a", "b"] } },
     body: form,
@@ -308,7 +317,7 @@ test("request serializers work together without consuming or wrapping the respon
     },
     baseUrl: "https://example.test",
   });
-  const response = await api("/records/{id}", {
+  const response = await api.request("/records/{id}", {
     method: "POST",
     params: { path: { id: 3 }, query: { fields: ["id", "name"] } },
     pathSerializer: (path, params: { id: number }) => path.replace("{id}", `record-${params.id}`),
@@ -337,7 +346,7 @@ test.each(["pathSerializer", "querySerializer", "bodySerializer"] as const)(
     const fetcher = vi.fn<typeof fetch>(async () => new Response());
     const api = createClient({ fetch: fetcher });
     await expect(
-      api("/body", {
+      api.request("/body", {
         method: "POST",
         body: { name: "Demo" },
         [serializer]: () => {
@@ -360,7 +369,7 @@ test("QUERY sends a JSON request body and custom methods retain their spelling",
   });
   assert.deepStrictEqual(
     await (
-      await api("/records/{id}", {
+      await api.request("/records/{id}", {
         method: "QUERY",
         params: { path: { id: "a/b" } },
         body: { limit: 2 },
@@ -368,12 +377,12 @@ test("QUERY sends a JSON request body and custom methods retain their spelling",
     ).json(),
     { id: "a" },
   );
-  await api("/records/{id}", {
+  await api.request("/records/{id}", {
     method: "COPY",
     params: { path: { id: "a" } },
     headers: { Destination: "/b" },
   });
-  await api("/records/{id}", { method: "x-PROBE", params: { path: { id: "a" } } });
+  await api.request("/records/{id}", { method: "x-PROBE", params: { path: { id: "a" } } });
   assert.deepStrictEqual(
     calls.map((call) => call.init.method),
     ["QUERY", "COPY", "x-PROBE"],
@@ -392,7 +401,7 @@ test("typed parameters reach fetch alongside native request headers", async () =
     "x-trace": "abc",
     Cookie: { revision: 2, preview: false },
   };
-  await api("/preferences", {
+  await api.request("/preferences", {
     method: "PUT",
     headers,
   });

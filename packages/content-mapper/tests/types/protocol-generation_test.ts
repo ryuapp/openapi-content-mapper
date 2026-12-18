@@ -18,19 +18,23 @@ test("parameters and request bodies preserve client types", async () => {
   expectTypeOf<components["responses"]>().toBeNever();
 
   const client = createClient<paths>();
-  const response = await client("/pets/{id}", {
+  const response = await client.request("/pets/{id}", {
     method: "POST",
     params: { path: { id: "cat" } },
     body: "hello",
   });
   expectTypeOf(await response.json()).toEqualTypeOf<string>();
   // @ts-expect-error the operation only defines POST
-  void client("/pets/{id}", { method: "GET", params: { path: { id: "cat" } } });
+  void client.request("/pets/{id}", { method: "GET", params: { path: { id: "cat" } } });
 
   // @ts-expect-error path and body are required
-  void client("/pets/{id}", { method: "POST" });
-  // @ts-expect-error path id must be a string
-  void client("/pets/{id}", { method: "POST", params: { path: { id: 123 } }, body: "hello" });
+  void client.request("/pets/{id}", { method: "POST" });
+  void client.request("/pets/{id}", {
+    method: "POST",
+    // @ts-expect-error path id must be a string
+    params: { path: { id: 123 } },
+    body: "hello",
+  });
 });
 
 test("referenced components preserve request and response types", () => {
@@ -58,10 +62,10 @@ test("the multipart request accepts FormData", () => {
   const client = createClient<uploadPaths>();
   const form = new FormData();
   form.set("name", "Demo");
-  void client("/upload", { method: "POST", body: form });
+  void client.request("/upload", { method: "POST", body: form });
 
   // @ts-expect-error multipart bodies require FormData
-  void client("/upload", { method: "POST", body: {} });
+  void client.request("/upload", { method: "POST", body: {} });
 });
 
 test("composed schemas preserve unions, tuples and literals", () => {

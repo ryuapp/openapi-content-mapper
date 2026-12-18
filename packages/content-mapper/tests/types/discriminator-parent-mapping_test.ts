@@ -50,10 +50,10 @@ test("mapped tags survive request projection and typed client responses", () => 
     next: { kind: "child/alias~#%", value: 2 },
   };
   const api = createClient<paths>();
-  const response = api("/children", { method: "POST", body });
+  const response = api.request("/children", { method: "POST", body });
   expectTypeOf<Awaited<ReturnType<Awaited<typeof response>["json"]>>["kind"]>().toEqualTypeOf<
     Input["kind"]
   >();
   // @ts-expect-error request projection retains the explicit discriminator values
-  void api("/children", { method: "POST", body: { kind: "Child", value: 1 } });
+  void api.request("/children", { method: "POST", body: { kind: "Child", value: 1 } });
 });

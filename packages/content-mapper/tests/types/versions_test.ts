@@ -35,7 +35,7 @@ describe("OpenAPI version support", () => {
 
   it("uses OpenAPI 3.1 component references with the fetch client", () => {
     const api = createClient<Paths31>();
-    const result = api("/entries/{id}", {
+    const result = api.request("/entries/{id}", {
       method: "GET",
       params: { path: { id: 1 }, query: { filter: null } },
     });
@@ -45,35 +45,35 @@ describe("OpenAPI version support", () => {
 
     expectTypeOf<Json<typeof result>>().toEqualTypeOf<EntryResponse>();
     expectTypeOf<"secret" extends keyof EntryResponse ? true : false>().toEqualTypeOf<false>();
-    void api("/entries/{id}", {
+    void api.request("/entries/{id}", {
       method: "POST",
       params: { path: { id: 1 } },
       body: { name: null },
     });
     // @ts-expect-error id is numeric in the schema
-    void api("/entries/{id}", { method: "GET", params: { path: { id: "1" } } });
+    void api.request("/entries/{id}", { method: "GET", params: { path: { id: "1" } } });
     // @ts-expect-error the referenced request body is required
-    void api("/entries/{id}", { method: "POST", params: { path: { id: 1 } } });
+    void api.request("/entries/{id}", { method: "POST", params: { path: { id: 1 } } });
   });
 
   it("types QUERY requests and request bodies", () => {
     const api = createClient<paths>();
-    const result = api("/records/{id}", {
+    const result = api.request("/records/{id}", {
       method: "QUERY",
       params: { path: { id: "a" } },
       body: { limit: 2 },
     });
     expectTypeOf<Json<typeof result>>().toEqualTypeOf<components["schemas"]["Record"][]>();
     // @ts-expect-error QUERY requires a body
-    void api("/records/{id}", { method: "QUERY", params: { path: { id: "a" } } });
-    void api("/records/{id}", {
+    void api.request("/records/{id}", { method: "QUERY", params: { path: { id: "a" } } });
+    void api.request("/records/{id}", {
       method: "QUERY",
       params: { path: { id: "a" } },
       // @ts-expect-error QUERY body limit is numeric
       body: { limit: "2" },
     });
     // @ts-expect-error this path only declares GET
-    void api("/events", { method: "QUERY" });
+    void api.request("/events", { method: "QUERY" });
   });
 
   it("types arbitrary methods with their case-sensitive names and inherited parameters", () => {
@@ -86,18 +86,21 @@ describe("OpenAPI version support", () => {
       params: { path: { id: "a" } },
       headers: { Destination: "/b" },
     };
-    const result = api("/records/{id}", { method: "COPY", ...copyOptions });
+    const result = api.request("/records/{id}", { method: "COPY", ...copyOptions });
     expectTypeOf<Json<typeof result>>().toEqualTypeOf<components["schemas"]["Record"]>();
-    const probe = api("/records/{id}", { method: "x-PROBE", params: { path: { id: "a" } } });
+    const probe = api.request("/records/{id}", {
+      method: "x-PROBE",
+      params: { path: { id: "a" } },
+    });
     expectTypeOf<Json<typeof probe>>().toEqualTypeOf<never>();
     // @ts-expect-error the spec declares COPY, with this exact case
-    void api("/records/{id}", { method: "copy", ...copyOptions });
+    void api.request("/records/{id}", { method: "copy", ...copyOptions });
     // @ts-expect-error arbitrary methods are constrained to their own paths
-    void api("/events", { method: "COPY", ...copyOptions });
+    void api.request("/events", { method: "COPY", ...copyOptions });
     // @ts-expect-error COPY requires the Destination header
-    void api("/records/{id}", { method: "COPY", params: { path: { id: "a" } } });
+    void api.request("/records/{id}", { method: "COPY", params: { path: { id: "a" } } });
     // @ts-expect-error path parameters retain their schema types
-    void api("/records/{id}", { method: "x-PROBE", params: { path: { id: 1 } } });
+    void api.request("/records/{id}", { method: "x-PROBE", params: { path: { id: 1 } } });
   });
 
   it("types the complete query string and its serializer independently of the parameter name", () => {
@@ -106,7 +109,7 @@ describe("OpenAPI version support", () => {
     expectTypeOf<paths["/search"]["get"]["parameters"]["querystring"]>().toEqualTypeOf<Filters>();
     expectTypeOf<components["parameters"]["Filters"]>().toEqualTypeOf<Filters>();
     const api = createClient<paths>();
-    const result = api("/search", {
+    const result = api.request("/search", {
       method: "GET",
       params: { querystring: { term: "cat", active: true } },
       querySerializer: (value) => {
@@ -121,36 +124,39 @@ describe("OpenAPI version support", () => {
       querystringSerializer: (value: Filters) => value.term,
     };
     // @ts-expect-error querystringSerializer was merged into querySerializer
-    void api("/search", { ...oldOptions, method: "GET" });
+    void api.request("/search", { ...oldOptions, method: "GET" });
     // @ts-expect-error the required querystring parameter cannot be omitted
-    void api("/search", { method: "GET" });
+    void api.request("/search", { method: "GET" });
     // @ts-expect-error explicit serialization is needed because media types differ
-    void api("/search", { method: "GET", params: { querystring: { term: "cat" } } });
-    void api("/search", {
+    void api.request("/search", { method: "GET", params: { querystring: { term: "cat" } } });
+    void api.request("/search", {
       method: "GET",
       // @ts-expect-error the required term is missing
       params: { querystring: { active: true } },
       querySerializer: () => "",
     });
-    void api("/search", {
+    void api.request("/search", {
       method: "GET",
       // @ts-expect-error the parameter name does not wrap the whole query string
       params: { querystring: { filters: { term: "cat" } } },
       querySerializer: () => "",
     });
-    void api("/search", {
+    void api.request("/search", {
       method: "GET",
       // @ts-expect-error query and querystring cannot be combined
       params: { querystring: { term: "cat" }, query: { extra: 1 } },
       querySerializer: () => "",
     });
-    void api("/json-search", { method: "GET" });
-    void api("/json-search", { method: "GET" });
+    void api.request("/json-search", { method: "GET" });
+    void api.request("/json-search", { method: "GET" });
     // @ts-expect-error providing an optional querystring still requires a serializer
-    void api("/json-search", { method: "GET", params: { querystring: { ids: [1, 2] } } });
+    void api.request("/json-search", { method: "GET", params: { querystring: { ids: [1, 2] } } });
     // @ts-expect-error a whole-query serializer needs its schema value
-    void api("/json-search", { method: "GET", querySerializer: (value) => value.ids.join(",") });
-    void api("/json-search", {
+    void api.request("/json-search", {
+      method: "GET",
+      querySerializer: (value) => value.ids.join(","),
+    });
+    void api.request("/json-search", {
       method: "GET",
       params: { querystring: { ids: [1, 2] } },
       querySerializer: (value) => {
@@ -178,12 +184,12 @@ describe("OpenAPI version support", () => {
     // @ts-expect-error itemSchema constraints apply alongside schema
     assertType<Combined>([{ id: "a" }]);
     const api = createClient<paths>();
-    const result = api("/events", { method: "GET" });
+    const result = api.request("/events", { method: "GET" });
     expectTypeOf<Awaited<typeof result>["body"]>().toEqualTypeOf<Response["body"]>();
     expectTypeOf<Json<typeof result>>().toBeUnknown();
     // @ts-expect-error a generated bodyless operation has no body serializer
-    void api("/events", { method: "GET", bodySerializer: () => "" });
-    const stored = api("/combined", {
+    void api.request("/events", { method: "GET", bodySerializer: () => "" });
+    const stored = api.request("/combined", {
       method: "POST",
       body: [{ id: "a", count: 1 }],
       headers: { "content-type": "application/jsonl" },
@@ -193,13 +199,13 @@ describe("OpenAPI version support", () => {
       },
     });
     expectTypeOf<Awaited<typeof stored>>().toMatchTypeOf<Response>();
-    void api("/plain", {
+    void api.request("/plain", {
       method: "POST",
       body: "hello",
       headers: { "content-type": "text/plain" },
     });
     // @ts-expect-error referenced text media type requires a string
-    void api("/plain", { method: "POST", body: 1 });
+    void api.request("/plain", { method: "POST", body: 1 });
   });
 
   it("preserves optional discriminator properties on defaultMapping branches", () => {
@@ -234,7 +240,7 @@ describe("OpenAPI version support", () => {
     // @ts-expect-error root component names cannot override an external schema's named mapping
     assertType<NamedEvent>(1);
     const api = createClient<ExternalPaths>();
-    const result = api("/external", { method: "x-CUSTOM" });
+    const result = api.request("/external", { method: "x-CUSTOM" });
     expectTypeOf<Json<typeof result>>().toEqualTypeOf<Event>();
     // @ts-expect-error a mapped branch cannot omit the discriminator
     assertType<Event>({ value: 1 });

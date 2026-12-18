@@ -45,10 +45,10 @@ test("native URL-encoded bodies reach fetch unchanged", async () => {
     },
   });
   const body = new URLSearchParams({ name: "Demo & Alt" });
-  await api("/form", { method: "POST", body });
+  await api.request("/form", { method: "POST", body });
   assert.strictEqual(calls[0].body, body);
   assert.strictEqual(calls[0].headers.has("content-type"), false);
-  await api("/form", {
+  await api.request("/form", {
     method: "POST",
     body: body.toString(),
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -85,7 +85,7 @@ test("streaming uploads reach fetch unlocked and preserve their bytes", async ()
     return new Response();
   });
   const api = createClient({ baseUrl: "https://example.test", fetch: fetcher });
-  await api("/upload", { method: "POST", body, duplex: "half" });
+  await api.request("/upload", { method: "POST", body, duplex: "half" });
   assert.strictEqual(fetcher.mock.calls.length, 1);
 });
 
@@ -104,7 +104,7 @@ test("bodySerializer can build multipart JSON parts with native boundaries", asy
     },
     baseUrl: "https://example.test",
   });
-  await api("/upload", {
+  await api.request("/upload", {
     method: "POST",
     headers,
     body: payload,
@@ -157,10 +157,14 @@ test("bodySerializer outputs bypass JSON encoding and content type inference", a
           return new Response();
         },
       });
-      await api("/body", { method: "POST", body: { name: "Demo" }, bodySerializer: () => value });
+      await api.request("/body", {
+        method: "POST",
+        body: { name: "Demo" },
+        bodySerializer: () => value,
+      });
       assert.strictEqual(sent.body, value);
       assert.strictEqual(sent.headers.has("content-type"), false);
-      await api("/body", {
+      await api.request("/body", {
         method: "POST",
         body: { name: "Demo" },
         bodySerializer: () => value,
@@ -188,9 +192,9 @@ test("bodySerializer skips absent bodies and serializes explicit null", async ()
       return "null";
     },
   };
-  await api("/body", { ...options, method: "POST" });
-  await api("/body", { method: "POST", ...options, body: undefined });
-  await api("/body", { method: "POST", ...options, body: null });
+  await api.request("/body", { ...options, method: "POST" });
+  await api.request("/body", { method: "POST", ...options, body: undefined });
+  await api.request("/body", { method: "POST", ...options, body: null });
   assert.strictEqual(serialized, 1);
   assert.deepStrictEqual(bodies, [undefined, undefined, "null"]);
 });
@@ -204,7 +208,7 @@ test("JSON conversion errors reject before fetch", async () => {
       throw error;
     },
   };
-  await expect(api("/records", { method: "POST", body })).rejects.toBe(error);
+  await expect(api.request("/records", { method: "POST", body })).rejects.toBe(error);
   assert.strictEqual(fetcher.mock.calls.length, 0);
 });
 

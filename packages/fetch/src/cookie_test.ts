@@ -120,7 +120,7 @@ test.each([
 ])("invalid cookies reject the request before dispatch", async (params, message) => {
   const fetcher = vi.fn<typeof fetch>();
   await expect(
-    createClient({ fetch: fetcher })("/search", { method: "GET", headers: params }),
+    createClient({ fetch: fetcher }).request("/search", { method: "GET", headers: params }),
   ).rejects.toThrow(new TypeError(message));
   assert.strictEqual(fetcher.mock.calls.length, 0);
 });

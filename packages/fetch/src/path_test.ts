@@ -15,7 +15,7 @@ test("path values cannot change the origin, query or fragment", async () => {
   await Promise.all(
     ["a/b?admin=true#fragment", "//other.test", "../private", "\\other.test", "a b", 0, false].map(
       (id) =>
-        client("/items/{id}", {
+        client.request("/items/{id}", {
           method: "GET",
           params: { path: { id }, query: { q: "a&admin=true#fragment" } },
         }),
@@ -34,7 +34,7 @@ test("relative requests keep the browser origin when a path parameter contains U
   const fetcher = vi.fn<typeof fetch>(async () => new Response());
   const api = createClient({ fetch: fetcher });
   const id = "reports/2026?draft#section";
-  await api("/{id}", { method: "GET", params: { path: { id } } });
+  await api.request("/{id}", { method: "GET", params: { path: { id } } });
   const [input] = fetcher.mock.calls[0];
   assert.ok(typeof input === "string");
   const url = new URL(input, "https://app.example.test/dashboard");
@@ -59,7 +59,7 @@ test("unsafe paths reject before fetch", async () => {
       "/\\other.test/items",
       "/\t/other.test/items",
     ].map((path) =>
-      expect(client(path, { method: "GET" })).rejects.toThrow(
+      expect(client.request(path, { method: "GET" })).rejects.toThrow(
         new TypeError("Expected a path starting with a single '/'."),
       ),
     ),
@@ -73,23 +73,23 @@ test("unsafe paths reject before fetch", async () => {
       "/items/%2e?query=1",
       "/items/..#fragment",
     ].map((path) =>
-      expect(client(path, { method: "GET" })).rejects.toThrow(
+      expect(client.request(path, { method: "GET" })).rejects.toThrow(
         new TypeError("Path segments cannot be '.' or '..'."),
       ),
     ),
   );
   await Promise.all(
     ["//other.test/items", "/items/../private", "/items/%2e%2e/private"].map((path) =>
-      expect(client("/items/{id}", { method: "GET", pathSerializer: () => path })).rejects.toThrow(
-        TypeError,
-      ),
+      expect(
+        client.request("/items/{id}", { method: "GET", pathSerializer: () => path }),
+      ).rejects.toThrow(TypeError),
     ),
   );
   await Promise.all(
     [".", ".."].map((id) =>
-      expect(client("/items/{id}", { method: "GET", params: { path: { id } } })).rejects.toThrow(
-        TypeError,
-      ),
+      expect(
+        client.request("/items/{id}", { method: "GET", params: { path: { id } } }),
+      ).rejects.toThrow(TypeError),
     ),
   );
   assert.strictEqual(calls, 0);
@@ -104,15 +104,15 @@ test("path guards do not reject dot segments, spaces or backslashes in query and
       return new Response();
     },
   });
-  await client("/pets", {
+  await client.request("/pets", {
     method: "GET",
     pathSerializer: () => "/pets?redirect=/../admin#details",
   });
-  await client("/pets", {
+  await client.request("/pets", {
     method: "GET",
     pathSerializer: () => "/pets#/../details",
   });
-  await client("/pets", {
+  await client.request("/pets", {
     method: "GET",
     pathSerializer: () => "/pets?value=a b\\c#details",
   });
@@ -160,14 +160,17 @@ test.each([
 test("matrix names preserve percent triplets and literal OpenAPI parameter names remain addressable", async () => {
   const fetcher = vi.fn<typeof fetch>(async () => new Response());
   const api = createClient({ fetch: fetcher });
-  await api("/items/{;my%20id}/{.id}", {
+  await api.request("/items/{;my%20id}/{.id}", {
     method: "GET",
     params: { path: { "my%20id": "one", ".id": "two" } },
   });
   assert.strictEqual(fetcher.mock.lastCall[0], "/items/;my%20id=one/two");
-  await api("/items/{.id}", { method: "GET", params: { path: { id: 42, ".id": "literal" } } });
+  await api.request("/items/{.id}", {
+    method: "GET",
+    params: { path: { id: 42, ".id": "literal" } },
+  });
   assert.strictEqual(fetcher.mock.lastCall[0], "/items/.42");
-  await expect(api("/items/{;id*}", { method: "GET" })).rejects.toThrow(
+  await expect(api.request("/items/{;id*}", { method: "GET" })).rejects.toThrow(
     new TypeError("Missing path parameter: id"),
   );
 });
@@ -204,20 +207,26 @@ test("path parameters must be explicitly provided even for inherited object name
       return new Response(null, { status: 204 });
     },
   });
-  await expect(client("/items/{toString}", { method: "GET" })).rejects.toThrow(
+  await expect(client.request("/items/{toString}", { method: "GET" })).rejects.toThrow(
     /Missing path parameter: toString/,
   );
   await expect(
-    client("/items/{id}", { method: "GET", params: { path: Object.create({ id: "inherited" }) } }),
+    client.request("/items/{id}", {
+      method: "GET",
+      params: { path: Object.create({ id: "inherited" }) },
+    }),
   ).rejects.toThrow(/Missing path parameter: id/);
   await Promise.all(
     [null, undefined].map((id) =>
-      expect(client("/items/{id}", { method: "GET", params: { path: { id } } })).rejects.toThrow(
-        new TypeError("Missing path parameter: id"),
-      ),
+      expect(
+        client.request("/items/{id}", { method: "GET", params: { path: { id } } }),
+      ).rejects.toThrow(new TypeError("Missing path parameter: id")),
     ),
   );
   assert.isUndefined(requested);
-  await client("/items/{toString}", { method: "GET", params: { path: { toString: "explicit" } } });
+  await client.request("/items/{toString}", {
+    method: "GET",
+    params: { path: { toString: "explicit" } },
+  });
   assert.strictEqual(requested, "/items/explicit");
 });

@@ -119,22 +119,22 @@ paths:
       // @ts-expect-error required-only allOf siblings constrain referenced properties
       const missingRequired: Required["schemas"]["Referenced"] = {};
       const crossFile = createClient<paths>();
-      crossFile("/defaults", { method: "POST", body: defaults });
-      crossFile("/required", { method: "POST", body: { name: "record", secret: "s" } });
+      crossFile.request("/defaults", { method: "POST", body: defaults });
+      crossFile.request("/required", { method: "POST", body: { name: "record", secret: "s" } });
       // @ts-expect-error required-only constraints survive external input projection
-      crossFile("/required", { method: "POST", body: { secret: "s" } });
+      crossFile.request("/required", { method: "POST", body: { secret: "s" } });
       // @ts-expect-error required-only constraints preserve write-only fields in requests
-      crossFile("/required", { method: "POST", body: { name: "record" } });
-      const mapped = crossFile("/mapped", { method: "POST", body: { kind: "#sample.Child", value: 1 } });
+      crossFile.request("/required", { method: "POST", body: { name: "record" } });
+      const mapped = crossFile.request("/mapped", { method: "POST", body: { kind: "#sample.Child", value: 1 } });
       // @ts-expect-error external mappings retain their literal labels
-      crossFile("/mapped", { method: "POST", body: { kind: "Child", value: 1 } });
+      crossFile.request("/mapped", { method: "POST", body: { kind: "Child", value: 1 } });
       void mapped.then(async (response) => {
         const child = await response.json();
         const tag: "#sample.Child" | "child/alias~#%" = child.kind;
         return tag;
       });
       const legacy: Legacy["/records"]["post"]["requestBody"]["content"]["application/json"] = { name: null, secret: "s", children: null };
-      api("/upload", { method: "POST", body: { file: new File([], "image.png"), raw: new Blob(), encoded: "x" }, bodySerializer(value) {
+      api.request("/upload", { method: "POST", body: { file: new File([], "image.png"), raw: new Blob(), encoded: "x" }, bodySerializer(value) {
         const form = new FormData();
         form.set("file", value.file);
         return form;
@@ -487,16 +487,16 @@ test("TypeScript API imports OpenAPI fixtures and refreshes external references"
       expectTypeOf<GetPet['parameters']['path']>().toEqualTypeOf<{ id: string }>();
       expectTypeOf<GetPet['responses'][200]['content']['application/json']['name']>().toEqualTypeOf<string>();
       const client = createClient<paths>();
-      client('/pets/{id}', { method: "GET", params: { path: { id: 'cat' } } });
+      client.request('/pets/{id}', { method: "GET", params: { path: { id: 'cat' } } });
       // @ts-expect-error path parameters are required
-      client('/pets/{id}', { method: "GET" });
+      client.request('/pets/{id}', { method: "GET" });
       // @ts-expect-error path id is a string
-      client('/pets/{id}', { method: "GET", params: { path: { id: 1 } } });
+      client.request('/pets/{id}', { method: "GET", params: { path: { id: 1 } } });
       expectTypeOf<HeaderPaths['/search']['get']['parameters']['header']>().toEqualTypeOf<{ 'X-Ids': number[]; 'X-Filter'?: { role: string; active?: boolean } }>();
       const headers = createClient<HeaderPaths>();
-      headers('/search', { method: "GET", headers: { 'X-Ids': [1, 2] } });
+      headers.request('/search', { method: "GET", headers: { 'X-Ids': [1, 2] } });
       // @ts-expect-error X-Ids requires an array of numbers
-      headers('/search', { method: "GET", headers: { 'X-Ids': '1,2' } });
+      headers.request('/search', { method: "GET", headers: { 'X-Ids': '1,2' } });
       type Message = BodyPaths['/messages']['post'];
       expectTypeOf<Message['requestBody']['content']['application/json']>().toEqualTypeOf<{ message: string }>();
       expectTypeOf<Message['requestBody']['content']['text/plain']>().toEqualTypeOf<string>();
@@ -513,9 +513,9 @@ test("TypeScript API imports OpenAPI fixtures and refreshes external references"
       expectTypeOf<ParameterGet['parameters']['cookie']>().toEqualTypeOf<{ token: string; session?: string }>();
       expectTypeOf<ParameterGet['responses'][200]['content']['application/json']>().toEqualTypeOf<ParameterComponents['schemas']['Result'][]>();
       const search = createClient<ParameterPaths>();
-      search('/search/{id}', { method: "GET", params: { path: { id: 1 }, query: { mode: 'exact' } }, headers: { 'X-Request-ID': 'req', Cookie: 'token=abc' } });
+      search.request('/search/{id}', { method: "GET", params: { path: { id: 1 }, query: { mode: 'exact' } }, headers: { 'X-Request-ID': 'req', Cookie: 'token=abc' } });
       // @ts-expect-error query mode is required
-      search('/search/{id}', { method: "GET", params: { path: { id: 1 } } });
+      search.request('/search/{id}', { method: "GET", params: { path: { id: 1 } } });
       type Category = ExternalPaths['/categories']['get']['responses'][200]['content']['application/json'];
       expectTypeOf<Category['name']>().toEqualTypeOf<string>();
       expectTypeOf<Category['children']>().toEqualTypeOf<Category[] | undefined>();

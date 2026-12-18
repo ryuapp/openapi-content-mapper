@@ -10,7 +10,7 @@ npm i @openapi-content-mapper/fetch
 
 ## Usage
 
-Pass a schema path and `method` to get a typed native `Response`.
+Pass a schema path and `method` to `api.request()` to get a typed native `Response`.
 
 ```ts
 import type { paths } from "./api.openapi.yaml";
@@ -18,7 +18,7 @@ import { createClient } from "@openapi-content-mapper/fetch";
 
 const api = createClient<paths>({ baseUrl: "https://example.com" });
 
-const res = await api("/pets/{id}", {
+const res = await api.request("/pets/{id}", {
   method: "GET",
   params: { path: { id: "1" } },
 });
@@ -30,7 +30,7 @@ if (res.status === 200) {
 
 ## Options
 
-Pass `baseUrl` and `fetch` to `createClient`. Pass request options to `api(path, options)`. Use uppercase standard methods such as `GET` and `QUERY`.
+Pass `baseUrl` and `fetch` to `createClient`. Pass request options to `api.request(path, options)`. Use uppercase standard methods such as `GET` and `QUERY`.
 
 ### `baseUrl`
 
@@ -68,7 +68,7 @@ const api = createClient<paths>({
 | `querystring` | The whole query value for an OpenAPI 3.2 `in: querystring` parameter. Requires `querySerializer` and cannot be combined with `query`.                                |
 
 ```ts
-await api("/pets/{id}", {
+await api.request("/pets/{id}", {
   method: "GET",
   params: { path: { id: "1" }, query: { expand: ["owner", "photos"] } },
 });
@@ -79,7 +79,10 @@ await api("/pets/{id}", {
 `headers` is the set of HTTP headers for a request. You can use it to pass schema-typed headers alongside extra string headers. Declared names are case-insensitive. Arrays and flat objects use OpenAPI `simple` serialization with `explode: false`. Operations with required headers need an object with those keys. Other operations also accept a native `Headers` instance or header tuples.
 
 ```ts
-await api("/items", { method: "GET", headers: { "x-mode": "compact", "x-request-id": requestId } });
+await api.request("/items", {
+  method: "GET",
+  headers: { "x-mode": "compact", "x-request-id": requestId },
+});
 ```
 
 For server-side requests, `headers.Cookie` accepts a raw string or an object typed from the operation’s cookie parameters. The object uses OpenAPI 3.2 `cookie` style with `explode: true`. Cookie names and values must already be valid on the wire. In browsers, omit `Cookie` and use `credentials` for stored cookies. Required cookie names are checked when you supply an object.
@@ -89,7 +92,7 @@ For server-side requests, `headers.Cookie` accepts a raw string or an object typ
 `body` is the request payload typed from the operation's schema. You can use it to send JSON, multipart data with `FormData`, or URL-encoded data with `URLSearchParams`. JSON is the default encoding. Include the body when the operation requires it.
 
 ```ts
-await api("/pets", { method: "POST", body: { name: "Demo" } });
+await api.request("/pets", { method: "POST", body: { name: "Demo" } });
 ```
 
 ### `querySerializer`
@@ -99,7 +102,7 @@ await api("/pets", { method: "POST", body: { name: "Demo" } });
 For example, send tags separated by pipes:
 
 ```ts
-await api("/pets", {
+await api.request("/pets", {
   method: "GET",
   params: { query: { tag: ["cat", "dog"] } },
   querySerializer(query) {
@@ -111,7 +114,7 @@ await api("/pets", {
 For `deepObject` encoding, such as `filter[name]=cat&filter[age]=3`:
 
 ```ts
-await api("/pets", {
+await api.request("/pets", {
   method: "GET",
   params: { query: { filter: { name: "cat", age: 3 } } },
   querySerializer(query) {
@@ -129,7 +132,7 @@ await api("/pets", {
 `pathSerializer` is a function that converts a path template and its parameters to a request path. You can use it to customize how placeholders expand. The default serializer accepts single-parameter RFC 6570 path expressions. Use `{id}` for simple, `{.id}` for label, or `{;id}` for matrix expansion. Add `*` to explode a list or object. Choose the expression that matches the operation's OpenAPI `style` and `explode` settings.
 
 ```ts
-await api("/pets/{.id}", {
+await api.request("/pets/{.id}", {
   method: "GET",
   params: { path: { id: "1" } },
 });
@@ -142,7 +145,7 @@ This sends `/pets/.1`. For an expression such as `{.id}`, the client looks up `i
 `bodySerializer` is a function that encodes a schema-typed request body. You can use it to build `FormData` for multipart uploads and let fetch set the `Content-Type` boundary.
 
 ```ts
-await api("/upload", {
+await api.request("/upload", {
   method: "POST",
   body: { file: new File(["hello"], "hello.txt") },
   bodySerializer(body) {

@@ -53,13 +53,13 @@ test("content schemas type named parameters before serialization", () => {
 
 test("the client keeps inherited requirements and local overrides", () => {
   const api = createClient<paths>();
-  void api("/pets/{id}", {
+  void api.request("/pets/{id}", {
     method: "GET",
     params: { path: { id: "1" }, query: { search: "cat" } },
   });
-  void api("/pets/{id}", { method: "PUT", params: { path: { id: 1 } } });
-  void api("/pets/{id}", { method: "COPY", params: { path: { id: "1" } } });
-  void api("/selector", {
+  void api.request("/pets/{id}", { method: "PUT", params: { path: { id: 1 } } });
+  void api.request("/pets/{id}", { method: "COPY", params: { path: { id: "1" } } });
+  void api.request("/selector", {
     method: "GET",
     params: { querystring: "$.name" },
     querySerializer: (value) => {
@@ -68,11 +68,11 @@ test("the client keeps inherited requirements and local overrides", () => {
     },
   });
   // @ts-expect-error an inherited querystring parameter still requires its serializer
-  void api("/selector", { method: "GET", params: { querystring: "$.name" } });
+  void api.request("/selector", { method: "GET", params: { querystring: "$.name" } });
   // @ts-expect-error inherited path parameters remain mandatory
-  void api("/pets/{id}", { method: "GET" });
+  void api.request("/pets/{id}", { method: "GET" });
   // @ts-expect-error the local numeric override does not change other methods
-  void api("/pets/{id}", { method: "GET", params: { path: { id: 1 } } });
+  void api.request("/pets/{id}", { method: "GET", params: { path: { id: 1 } } });
   // @ts-expect-error the local override requires a number
-  void api("/pets/{id}", { method: "PUT", params: { path: { id: "1" } } });
+  void api.request("/pets/{id}", { method: "PUT", params: { path: { id: "1" } } });
 });

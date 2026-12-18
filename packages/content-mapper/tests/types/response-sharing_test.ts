@@ -23,7 +23,7 @@ test("escaped and non-component references retain their exact content types", ()
 
 test("the client narrows shared response components by status and ok", async () => {
   const api = createClient<paths>();
-  const response = await api("/shared", { method: "GET" });
+  const response = await api.request("/shared", { method: "GET" });
   if (response.ok) {
     expectTypeOf(response.status).toEqualTypeOf<200>();
     expectTypeOf(await response.json()).toEqualTypeOf<{ readonly id: number }>();
@@ -31,7 +31,7 @@ test("the client narrows shared response components by status and ok", async () 
     expectTypeOf(response.status).toEqualTypeOf<404>();
     expectTypeOf(await response.clone().json()).toEqualTypeOf<{ error: "missing" }>();
   }
-  const escaped = await api("/escaped", { method: "GET" });
+  const escaped = await api.request("/escaped", { method: "GET" });
   if (escaped.status === 201) {
     expectTypeOf(await escaped.text()).toEqualTypeOf<"encoded">();
   }

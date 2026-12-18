@@ -264,14 +264,16 @@ type CallOptions<Ops, M extends keyof Ops, I> = M extends unknown
       Record<Exclude<keyof I, keyof Options<Ops[M]> | "method">, never>
   : never;
 
-export type Client<P> = <
-  K extends (keyof P & string) | StyledPath,
-  M extends keyof Operations<P, K> & string,
-  I,
->(
-  path: K,
-  options: { method: M } & I & CallOptions<Operations<P, K>, NoInfer<M>, I>,
-) => Promise<OperationResponse<Operations<P, K>[M], M>>;
+export type Client<P> = {
+  request: <
+    K extends (keyof P & string) | StyledPath,
+    M extends keyof Operations<P, K> & string,
+    I,
+  >(
+    path: K,
+    options: { method: M } & I & CallOptions<Operations<P, K>, NoInfer<M>, I>,
+  ) => Promise<OperationResponse<Operations<P, K>[M], M>>;
+};
 
 export type ClientOptions = { baseUrl?: string; fetch?: typeof fetch };
 

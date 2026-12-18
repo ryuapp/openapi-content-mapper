@@ -119,7 +119,7 @@ test("nullable remains independent of optionality and request/response direction
   // @ts-expect-error nullable properties can still be required
   assertType<Input>({ secret: "s" });
   const api = createClient<paths>();
-  void api("/records", { method: "POST", body: input });
+  void api.request("/records", { method: "POST", body: input });
 });
 
 test("legacy nullable multipart fields retain null alongside Blob and File", () => {

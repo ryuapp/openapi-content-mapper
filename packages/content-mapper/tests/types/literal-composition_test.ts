@@ -37,11 +37,11 @@ test("literal constraints reach request parameters, bodies and responses", () =>
     paths["/literal"]["post"]["requestBody"]["content"]["application/json"]
   >().toEqualTypeOf<{ mode: "red" | "blue" }>();
   const client = createClient<paths>();
-  void client("/literal", { method: "GET", params: { query: { mode: "red" } } });
+  void client.request("/literal", { method: "GET", params: { query: { mode: "red" } } });
   // @ts-expect-error fetch cannot accept arbitrary strings from anyOf
-  void client("/literal", { method: "GET", params: { query: { mode: "green" } } });
+  void client.request("/literal", { method: "GET", params: { query: { mode: "green" } } });
   // @ts-expect-error the same enum constraint applies to request bodies
-  void client("/literal", { method: "POST", body: { mode: "green" } });
-  const response = client("/literal", { method: "POST", body: { mode: "blue" } });
+  void client.request("/literal", { method: "POST", body: { mode: "green" } });
+  const response = client.request("/literal", { method: "POST", body: { mode: "blue" } });
   expectTypeOf<ReturnType<Awaited<typeof response>["json"]>>().toEqualTypeOf<Promise<"fixed">>();
 });
