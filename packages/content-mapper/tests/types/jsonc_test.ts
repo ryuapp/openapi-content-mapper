@@ -16,7 +16,10 @@ test("JSONC schemas retain literal, nullable, parameter and response types", asy
     age?: number | null;
   }>();
   const client = createClient<paths>();
-  const response = await client("/pets/{id}", { method: "GET", params: { path: { id: "cat" } } });
+  const response = await client.request("/pets/{id}", {
+    method: "GET",
+    params: { path: { id: "cat" } },
+  });
   if (response.status === 200) {
     expectTypeOf(await response.json()).toEqualTypeOf<components["schemas"]["Pet"]>();
   }
@@ -24,9 +27,9 @@ test("JSONC schemas retain literal, nullable, parameter and response types", asy
     expectTypeOf(await response.json()).toEqualTypeOf<"not found">();
   }
   // @ts-expect-error id is required
-  void client("/pets/{id}", { method: "GET" });
+  void client.request("/pets/{id}", { method: "GET" });
   // @ts-expect-error id is a string
-  void client("/pets/{id}", { method: "GET", params: { path: { id: 1 } } });
+  void client.request("/pets/{id}", { method: "GET", params: { path: { id: 1 } } });
   // @ts-expect-error unknown operation
-  void client("/pets/{id}", { method: "POST", params: { path: { id: "cat" } } });
+  void client.request("/pets/{id}", { method: "POST", params: { path: { id: "cat" } } });
 });

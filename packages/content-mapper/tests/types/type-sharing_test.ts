@@ -34,7 +34,7 @@ test("shared types retain input, output, recursion and error bodies", () => {
 
 test("client inference remains precise when operation types are shared", async () => {
   const api = createClient<paths>();
-  const result = await api("/pets/23", {
+  const result = await api.request("/pets/23", {
     method: "GET",
     params: { query: { page: 1, filter: { kind: "cat", labels: ["sleepy"] } } },
   });
@@ -43,14 +43,14 @@ test("client inference remains precise when operation types are shared", async (
   } else {
     expectTypeOf((await result.json()).message).toEqualTypeOf<"Invalid filter">();
   }
-  await api("/pets/23", { method: "POST", body: { name: "Demo", secret: "private" } });
+  await api.request("/pets/23", { method: "POST", body: { name: "Demo", secret: "private" } });
   // @ts-expect-error The write-only property remains required on request bodies.
-  await api("/pets/23", { method: "POST", body: { name: "Demo" } });
+  await api.request("/pets/23", { method: "POST", body: { name: "Demo" } });
   // @ts-expect-error Sharing must not widen the separate endpoint's query type.
-  await api("/pets/different", { method: "GET", params: { query: { page: 1 } } });
+  await api.request("/pets/different", { method: "GET", params: { query: { page: 1 } } });
   // @ts-expect-error The separate endpoint retains its required query parameter.
-  await api("/pets/different", { method: "GET" });
-  const text = await api("/pets/different", {
+  await api.request("/pets/different", { method: "GET" });
+  const text = await api.request("/pets/different", {
     method: "GET",
     params: { query: { page: "first" } },
   });

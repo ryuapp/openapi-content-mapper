@@ -55,7 +55,7 @@ test("querySerializer can opt into deepObject encoding", async () => {
       return new Response();
     },
   });
-  await client("/search", {
+  await client.request("/search", {
     method: "GET",
     params: { query: { filter: { name: "cat", age: 3 } } },
     querySerializer(query) {
@@ -89,7 +89,7 @@ test("a query serializer receives an empty object when query values are absent",
       return new Response();
     },
   });
-  await client("/search", {
+  await client.request("/search", {
     method: "GET",
     querySerializer(query) {
       assert.deepStrictEqual(query, {});
@@ -103,7 +103,7 @@ test("only the custom serializer reads lazy query values", async () => {
   const readPage = vi.fn(() => 2);
   const fetcher = vi.fn<typeof fetch>(async () => new Response());
   const client = createClient({ fetch: fetcher });
-  await client("/items", {
+  await client.request("/items", {
     method: "GET",
     params: {
       query: {
@@ -131,12 +131,12 @@ test("query parameters precede fragments supplied by a path serializer", async (
       return new Response(null, { status: 204 });
     },
   });
-  await api("/pets", {
+  await api.request("/pets", {
     method: "GET",
     params: { query: { page: 2 } },
     pathSerializer: () => "/pets#section?note",
   });
-  await api("/pets", {
+  await api.request("/pets", {
     method: "GET",
     params: { query: { page: 2 } },
     pathSerializer: () => "/pets?sort=name#section#details",
@@ -150,7 +150,7 @@ test("query parameters precede fragments supplied by a path serializer", async (
 test("query parameters precede the fragment with a hash-only URL prefix", async () => {
   const fetcher = vi.fn<typeof fetch>(async () => new Response());
   const client = createClient({ baseUrl: "#", fetch: fetcher });
-  await client("/items", { method: "GET", params: { query: { page: 2 } } });
+  await client.request("/items", { method: "GET", params: { query: { page: 2 } } });
   assert.strictEqual(fetcher.mock.lastCall[0], "?page=2#/items");
 });
 
@@ -164,7 +164,7 @@ test("querySerializer handles query parameters and whole querystring values", as
     },
   });
   const form = { term: "a + b", active: false };
-  await api("/search#results", {
+  await api.request("/search#results", {
     method: "GET",
     params: { querystring: form },
     querySerializer: (value) => {
@@ -173,18 +173,18 @@ test("querySerializer handles query parameters and whole querystring values", as
     },
   });
   const json = { ids: [1, 2] };
-  await api("/json-search", {
+  await api.request("/json-search", {
     method: "GET",
     params: { querystring: json },
     querySerializer: (value) => encodeURIComponent(JSON.stringify(value)),
   });
-  await api("/selector", {
+  await api.request("/selector", {
     method: "GET",
     params: { querystring: "$.a" },
     querySerializer: (value) => encodeURIComponent(value),
   });
   const query = { tags: ["cat", "dog"] };
-  await api("/tags?existing=1#results", {
+  await api.request("/tags?existing=1#results", {
     method: "GET",
     params: { query },
     querySerializer: (value) => {
@@ -198,11 +198,11 @@ test("querySerializer handles query parameters and whole querystring values", as
   assert.strictEqual(calls[3].url, "/api/tags?existing=1&tags=cat,dog#results");
   assert.strictEqual("querySerializer" in calls[0].init, false);
   assert.strictEqual("params" in calls[0].init, false);
-  await expect(api("/search", { method: "GET", params: { querystring: form } })).rejects.toThrow(
-    /querySerializer is required/,
-  );
   await expect(
-    api("/search", {
+    api.request("/search", { method: "GET", params: { querystring: form } }),
+  ).rejects.toThrow(/querySerializer is required/);
+  await expect(
+    api.request("/search", {
       method: "GET",
       params: { querystring: form, query: { x: 1 } },
       querySerializer: () => "",
@@ -215,7 +215,7 @@ test("querySerializer receives the querystring value read during validation", as
   const fetcher = vi.fn<typeof fetch>(async () => new Response());
   const api = createClient({ fetch: fetcher });
   let reads = 0;
-  await api("/search", {
+  await api.request("/search", {
     method: "GET",
     params: {
       get querystring() {
@@ -242,7 +242,7 @@ test("querySerializer preserves scalar, array and null querystring values", asyn
   const values = ["", 0, false, null, [1, 2]];
   await Promise.all(
     values.map((value) =>
-      api("/search", {
+      api.request("/search", {
         method: "GET",
         params: { querystring: value },
         querySerializer: (received) => {

@@ -5,7 +5,7 @@ import { createClient } from "@openapi-content-mapper/fetch";
 const api = createClient<paths>();
 
 test("status and ok narrow JSON types, including through native clones", async () => {
-  const response = await api("/pets", { method: "GET" });
+  const response = await api.request("/pets", { method: "GET" });
   expectTypeOf(response).toMatchTypeOf<Response>();
   expectTypeOf(await response.json()).toEqualTypeOf<{ name: string } | { message: string }>();
   if (response.status === 200) {
@@ -32,7 +32,7 @@ test("status and ok narrow JSON types, including through native clones", async (
 });
 
 test("exact statuses override ranges and ranges override default", async () => {
-  const response = await api("/precedence", { method: "GET" });
+  const response = await api.request("/precedence", { method: "GET" });
   if (response.status === 200) {
     expectTypeOf(await response.json()).toEqualTypeOf<{ exact: true }>();
   }
@@ -65,29 +65,29 @@ test("exact statuses override ranges and ranges override default", async () => {
 });
 
 test("string status keys and vendor JSON media types retain their types", async () => {
-  const response = await api("/string-status", { method: "GET" });
+  const response = await api.request("/string-status", { method: "GET" });
   expectTypeOf(response.status).toEqualTypeOf<201>();
   expectTypeOf(response.ok).toEqualTypeOf<true>();
   expectTypeOf(await response.json()).toEqualTypeOf<{ created: true }>();
 });
 
 test("unknown and non-JSON representations never become any", async () => {
-  const plain = await api("/plain", { method: "GET" });
+  const plain = await api.request("/plain", { method: "GET" });
   expectTypeOf(await plain.text()).toEqualTypeOf<string>();
   expectTypeOf(await plain.json()).toBeUnknown();
-  const unknown = await api("/unknown", { method: "GET" });
+  const unknown = await api.request("/unknown", { method: "GET" });
   expectTypeOf(await unknown.json()).toBeUnknown();
-  const unspecified = await api("/unspecified", { method: "GET" });
+  const unspecified = await api.request("/unspecified", { method: "GET" });
   expectTypeOf(await unspecified.json()).toBeUnknown();
   expectTypeOf(unspecified.status).toEqualTypeOf<number>();
   expectTypeOf(unspecified.ok).toEqualTypeOf<boolean>();
 });
 
 test("empty bodies and HEAD do not promise a JSON value", async () => {
-  const empty = await api("/empty", { method: "GET" });
+  const empty = await api.request("/empty", { method: "GET" });
   expectTypeOf(await empty.json()).toBeNever();
   expectTypeOf(await empty.text()).toEqualTypeOf<"">();
-  const head = await api("/head", { method: "HEAD" });
+  const head = await api.request("/head", { method: "HEAD" });
   expectTypeOf(await head.json()).toBeNever();
   expectTypeOf(await head.clone().json()).toBeNever();
   expectTypeOf(await head.text()).toEqualTypeOf<"">();

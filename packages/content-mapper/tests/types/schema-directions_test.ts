@@ -67,7 +67,7 @@ test("multipart binary fields accept Blob and File without changing JSON schema 
   expectTypeOf<components["schemas"]["Binary"]>().toEqualTypeOf<string>();
   const body: Multipart = { file: new File([], "image.png"), raw: new Blob(), encoded: "aGVsbG8=" };
   const api = createClient<paths>();
-  const response = api("/upload", {
+  const response = api.request("/upload", {
     method: "POST",
     body,
     bodySerializer: (value) => {
@@ -79,7 +79,7 @@ test("multipart binary fields accept Blob and File without changing JSON schema 
   expectTypeOf<
     Awaited<ReturnType<Awaited<typeof response>["json"]>>["file"]
   >().toEqualTypeOf<string>();
-  void api("/upload", { method: "POST", body: new FormData() });
+  void api.request("/upload", { method: "POST", body: new FormData() });
   // @ts-expect-error typed multipart objects require an explicit serializer
-  void api("/upload", { method: "POST", body });
+  void api.request("/upload", { method: "POST", body });
 });

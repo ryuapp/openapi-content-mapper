@@ -9,26 +9,31 @@ type Json<T extends Promise<{ json(): Promise<unknown> }>> = Awaited<
 const api = createClient<paths>();
 
 test("unavailable paths and custom methods stay out of unrelated routes", () => {
-  void api("/source", { method: "GET" });
-  void api("/source", { method: "COPY" });
-  void api("/events", { method: "NOTIFY" });
+  void api.request("/source", { method: "GET" });
+  void api.request("/source", { method: "COPY" });
+  void api.request("/events", { method: "NOTIFY" });
   // @ts-expect-error COPY is declared only on /source
-  void api("/events", { method: "COPY" });
+  void api.request("/events", { method: "COPY" });
   // @ts-expect-error the path has no operations
-  void api("/disabled", { method: "GET" });
+  void api.request("/disabled", { method: "GET" });
 });
 
 test("form request media types accept native bodies with case and parameters", () => {
-  void api("/upload-with-boundary", { method: "POST", body: new FormData() });
-  void api("/form-with-charset", { method: "POST", body: new URLSearchParams({ name: "Demo" }) });
+  void api.request("/upload-with-boundary", { method: "POST", body: new FormData() });
+  void api.request("/form-with-charset", {
+    method: "POST",
+    body: new URLSearchParams({ name: "Demo" }),
+  });
   // @ts-expect-error the input object requires a body serializer
-  void api("/upload-with-boundary", { method: "POST", body: { name: "Demo" } });
+  void api.request("/upload-with-boundary", { method: "POST", body: { name: "Demo" } });
   // @ts-expect-error the input object requires a body serializer
-  void api("/form-with-charset", { method: "POST", body: { name: "Demo" } });
+  void api.request("/form-with-charset", { method: "POST", body: { name: "Demo" } });
 });
 
 test("the public client export returns native-compatible responses", () => {
-  const result = api("/pets/{id}", { method: "GET", params: { path: { id: "1" } } });
+  // @ts-expect-error requests must go through the request method
+  api("/pets/{id}", { method: "GET", params: { path: { id: "1" } } });
+  const result = api.request("/pets/{id}", { method: "GET", params: { path: { id: "1" } } });
   expectTypeOf<Awaited<typeof result>>().toMatchTypeOf<Response>();
   expectTypeOf<Json<typeof result>>().toEqualTypeOf<{ name: string } | { message: string }>();
   expectTypeOf<Awaited<typeof result>["status"]>().toEqualTypeOf<200 | 404>();
@@ -48,7 +53,7 @@ test("client creation accepts only baseUrl and fetch", () => {
 });
 
 test("querySerializer infers whole querystring values without restricting them to objects", () => {
-  void api("/selector", {
+  void api.request("/selector", {
     method: "GET",
     params: { querystring: "$.a" },
     querySerializer: (value) => {
@@ -56,7 +61,7 @@ test("querySerializer infers whole querystring values without restricting them t
       return encodeURIComponent(value);
     },
   });
-  void api("/ids", {
+  void api.request("/ids", {
     method: "GET",
     params: { querystring: [1, 2] },
     querySerializer: (value) => {
@@ -64,7 +69,7 @@ test("querySerializer infers whole querystring values without restricting them t
       return encodeURIComponent(JSON.stringify(value));
     },
   });
-  void api("/nullable", {
+  void api.request("/nullable", {
     method: "GET",
     params: { querystring: null },
     querySerializer: (value) => {
@@ -72,8 +77,8 @@ test("querySerializer infers whole querystring values without restricting them t
       return encodeURIComponent(JSON.stringify(value));
     },
   });
-  void api("/optional/{id}", { method: "GET", params: { path: { id: "a" } } });
-  void api("/optional/{id}", {
+  void api.request("/optional/{id}", { method: "GET", params: { path: { id: "a" } } });
+  void api.request("/optional/{id}", {
     method: "GET",
     params: { path: { id: "a" }, querystring: "$.a" },
     querySerializer: (value) => {
@@ -83,12 +88,12 @@ test("querySerializer infers whole querystring values without restricting them t
   });
   const missingSerializer = { params: { path: { id: "a" }, querystring: "$.a" } };
   // @ts-expect-error optional whole-query values require a serializer through variables too
-  void api("/optional/{id}", { ...missingSerializer, method: "GET" });
+  void api.request("/optional/{id}", { ...missingSerializer, method: "GET" });
   // @ts-expect-error omitting the whole-query value does not make the path optional
-  void api("/optional/{id}", { method: "GET" });
+  void api.request("/optional/{id}", { method: "GET" });
   // @ts-expect-error whole querystring values require an explicit serializer
-  void api("/selector", { method: "GET", params: { querystring: "$.a" } });
-  void api("/selector", {
+  void api.request("/selector", { method: "GET", params: { querystring: "$.a" } });
+  void api.request("/selector", {
     method: "GET",
     params: { querystring: "$.a" },
     // @ts-expect-error the serializer receives a string, not a parameter object
@@ -97,22 +102,22 @@ test("querySerializer infers whole querystring values without restricting them t
 });
 
 test("JSON bodies retain schema types and form bodies use native values", () => {
-  const result = api("/pets", { method: "POST", body: { name: "Demo" } });
+  const result = api.request("/pets", { method: "POST", body: { name: "Demo" } });
   expectTypeOf<Json<typeof result>>().toEqualTypeOf<{ id: string }>();
   const form = new FormData();
   form.set("name", "Demo");
-  void api("/upload", { method: "POST", body: form });
-  void api("/form", { method: "POST", body: new URLSearchParams({ name: "Demo" }) });
-  void api("/form", {
+  void api.request("/upload", { method: "POST", body: form });
+  void api.request("/form", { method: "POST", body: new URLSearchParams({ name: "Demo" }) });
+  void api.request("/form", {
     method: "POST",
     body: "name=Demo",
     headers: { "content-type": "application/x-www-form-urlencoded" },
   });
   // @ts-expect-error multipart requests accept FormData instead of schema objects
-  void api("/upload", { method: "POST", body: { name: "Demo" } });
+  void api.request("/upload", { method: "POST", body: { name: "Demo" } });
   // @ts-expect-error form requests accept an encoded string or URLSearchParams
-  void api("/form", { method: "POST", body: { name: "Demo" } });
-  void api("/pets", {
+  void api.request("/form", { method: "POST", body: { name: "Demo" } });
+  void api.request("/pets", {
     method: "POST",
     body: { name: "Demo" },
     bodySerializer: (body) => {
@@ -121,11 +126,11 @@ test("JSON bodies retain schema types and form bodies use native values", () => 
     },
   });
   const options = { body: { name: "Demo" }, bodySerializer: JSON.stringify };
-  void api("/pets", { ...options, method: "POST" });
+  void api.request("/pets", { ...options, method: "POST" });
 });
 
 test("bodySerializer accepts schema values for forms and preserves response types", () => {
-  const response = api("/upload", {
+  const response = api.request("/upload", {
     method: "POST",
     body: { name: "Demo" },
     bodySerializer: (body) => {
@@ -137,7 +142,7 @@ test("bodySerializer accepts schema values for forms and preserves response type
   });
   expectTypeOf<Awaited<typeof response>>().toMatchTypeOf<Response>();
   expectTypeOf<Awaited<typeof response>["status"]>().toEqualTypeOf<204>();
-  void api("/form", {
+  void api.request("/form", {
     method: "POST",
     body: { name: "Demo" },
     bodySerializer: (body) => {
@@ -145,14 +150,14 @@ test("bodySerializer accepts schema values for forms and preserves response type
       return new URLSearchParams(body);
     },
   });
-  void api("/optional-upload", { method: "POST" });
-  void api("/optional-upload", {
+  void api.request("/optional-upload", { method: "POST" });
+  void api.request("/optional-upload", {
     method: "POST",
     body: { name: "" },
     bodySerializer: (body) => (body.name ? new Blob([body.name]) : undefined),
   });
-  void api("/optional-upload", { method: "POST", body: new FormData() });
-  void api("/optional-upload", {
+  void api.request("/optional-upload", { method: "POST", body: new FormData() });
+  void api.request("/optional-upload", {
     method: "POST",
     body: { name: "Demo" },
     bodySerializer: (body) => {
@@ -160,7 +165,7 @@ test("bodySerializer accepts schema values for forms and preserves response type
       return new Blob([body.name]);
     },
   });
-  void api("/nullable", {
+  void api.request("/nullable", {
     method: "POST",
     body: null,
     bodySerializer: (body) => {
@@ -169,16 +174,24 @@ test("bodySerializer accepts schema values for forms and preserves response type
     },
   });
   // @ts-expect-error optional form bodies still need a serializer for schema objects
-  void api("/optional-upload", { method: "POST", body: { name: "Demo" } });
+  void api.request("/optional-upload", { method: "POST", body: { name: "Demo" } });
   // @ts-expect-error a serializer does not replace the required body
-  void api("/upload", { method: "POST", bodySerializer: () => new FormData() });
+  void api.request("/upload", { method: "POST", bodySerializer: () => new FormData() });
   // @ts-expect-error an operation without a request body has no body serializer
-  void api("/range", { method: "GET", bodySerializer: () => "" });
-  // @ts-expect-error serializers must return native body values
-  void api("/upload", { method: "POST", body: { name: "Demo" }, bodySerializer: (body) => body });
-  // @ts-expect-error serialization is synchronous
-  void api("/upload", { method: "POST", body: { name: "Demo" }, bodySerializer: async () => "" });
-  void api("/upload", {
+  void api.request("/range", { method: "GET", bodySerializer: () => "" });
+  void api.request("/upload", {
+    method: "POST",
+    body: { name: "Demo" },
+    // @ts-expect-error serializers must return native body values
+    bodySerializer: (body) => body,
+  });
+  void api.request("/upload", {
+    method: "POST",
+    body: { name: "Demo" },
+    // @ts-expect-error serialization is synchronous
+    bodySerializer: async () => "",
+  });
+  void api.request("/upload", {
     method: "POST",
     body: { name: "Demo" },
     // @ts-expect-error serializer inputs retain the schema type
@@ -186,11 +199,11 @@ test("bodySerializer accepts schema values for forms and preserves response type
   });
   const invalid = { body: { name: 1 }, bodySerializer: JSON.stringify };
   // @ts-expect-error a serializer cannot bypass body validation through a variable
-  void api("/upload", { ...invalid, method: "POST" });
+  void api.request("/upload", { ...invalid, method: "POST" });
 });
 
 test("native body readers replace parse modes and bodyless methods have no JSON value", () => {
-  const json = api("/range", { method: "GET" });
+  const json = api.request("/range", { method: "GET" });
   expectTypeOf<Json<typeof json>>().toEqualTypeOf<{ id: string }>();
   expectTypeOf<Awaited<ReturnType<Awaited<typeof json>["text"]>>>().toEqualTypeOf<string>();
   expectTypeOf<ReturnType<Awaited<typeof json>["arrayBuffer"]>>().toEqualTypeOf<
@@ -199,30 +212,30 @@ test("native body readers replace parse modes and bodyless methods have no JSON 
   expectTypeOf<ReturnType<Awaited<typeof json>["blob"]>>().toEqualTypeOf<Promise<Blob>>();
   expectTypeOf<ReturnType<Awaited<typeof json>["formData"]>>().toEqualTypeOf<Promise<FormData>>();
   expectTypeOf<Awaited<typeof json>["body"]>().toEqualTypeOf<Response["body"]>();
-  const head = api("/range", { method: "HEAD" });
+  const head = api.request("/range", { method: "HEAD" });
   expectTypeOf<Json<typeof head>>().toEqualTypeOf<never>();
-  const noContent = api("/upload", { method: "POST", body: new FormData() });
+  const noContent = api.request("/upload", { method: "POST", body: new FormData() });
   expectTypeOf<Json<typeof noContent>>().toEqualTypeOf<never>();
   // @ts-expect-error use response.text() instead of parseAs
-  void api("/range", { method: "GET", parseAs: "text" });
+  void api.request("/range", { method: "GET", parseAs: "text" });
   const oldOptions = { parseAs: "json" };
   // @ts-expect-error removed options are rejected through variables as well
-  void api("/range", { ...oldOptions, method: "GET" });
+  void api.request("/range", { ...oldOptions, method: "GET" });
 });
 
 test("invalid paths, parameters and missing bodies are rejected", () => {
   // @ts-expect-error required parameters
-  void api("/pets/{id}", { method: "GET" });
+  void api.request("/pets/{id}", { method: "GET" });
   // @ts-expect-error unknown path
-  void api("/nope", { method: "GET" });
+  void api.request("/nope", { method: "GET" });
   // @ts-expect-error missing request body
-  void api("/pets", { method: "POST" });
+  void api.request("/pets", { method: "POST" });
   // @ts-expect-error wrong path parameter
-  void api("/pets/{id}", { method: "GET", params: { path: { id: 1 } } });
+  void api.request("/pets/{id}", { method: "GET", params: { path: { id: 1 } } });
 });
 
 test("literal bodies and nested arrays do not widen a default JSON response", () => {
-  const result = api("/literal/{id}", {
+  const result = api.request("/literal/{id}", {
     method: "POST",
     params: { path: { id: "a" } },
     body: { mode: "red", tags: ["a"], nested: { phase: "ready", steps: [1] } },
@@ -231,7 +244,7 @@ test("literal bodies and nested arrays do not widen a default JSON response", ()
 });
 
 test("literal request bodies retain status narrowing", async () => {
-  const result = await api("/literal/{id}", {
+  const result = await api.request("/literal/{id}", {
     method: "POST",
     params: { path: { id: "a" } },
     body: { mode: "blue", tags: [], nested: { phase: "pending", steps: [] } },
@@ -244,7 +257,7 @@ test("literal request bodies retain status narrowing", async () => {
 });
 
 test("custom methods infer and narrow JSON responses from literal bodies", async () => {
-  const result = api("/literal/{id}", {
+  const result = api.request("/literal/{id}", {
     method: "COPY",
     params: { path: { id: "a" } },
     body: { mode: "red", tags: ["a"], nested: { phase: "ready", steps: [1] } },
@@ -264,25 +277,25 @@ test("custom methods infer and narrow JSON responses from literal bodies", async
 
 test("inferring literal bodies still rejects invalid fields and excess parameters", () => {
   const extraQuery = { filter: "all" as const, extra: true };
-  void api("/literal/{id}", {
+  void api.request("/literal/{id}", {
     method: "POST",
     // @ts-expect-error extra query keys remain invalid through a variable
     params: { path: { id: "a" }, query: extraQuery },
     body: { mode: "red", tags: [], nested: { phase: "ready", steps: [] } },
   });
-  void api("/literal/{id}", {
+  void api.request("/literal/{id}", {
     method: "POST",
     params: { path: { id: "a" } },
     // @ts-expect-error body mode must belong to its enum
     body: { mode: "green", tags: [], nested: { phase: "ready", steps: [] } },
   });
-  void api("/literal/{id}", {
+  void api.request("/literal/{id}", {
     method: "POST",
     params: { path: { id: "a" } },
     // @ts-expect-error nested enum fields remain constrained
     body: { mode: "red", tags: [], nested: { phase: "invalid", steps: [] } },
   });
-  void api("/literal/{id}", {
+  void api.request("/literal/{id}", {
     method: "COPY",
     params: { path: { id: "a" } },
     // @ts-expect-error array elements retain their schema type

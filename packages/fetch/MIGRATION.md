@@ -9,7 +9,7 @@ Start with imports of `openapi-fetch`. Follow the imported names through re-expo
 
 ## Rewrite imports and calls
 
-The official client uses `api(path, { method, ...options })`. Every request requires an explicit method, including GET.
+The official client uses `api.request(path, { ...options, method })`. Every request requires an explicit method, including GET. If you used an earlier callable version of `@openapi-content-mapper/fetch`, change `api(path, options)` to `api.request(path, options)`.
 
 If you want to keep existing call sites such as `api.GET(path, options)`, ask your AI assistant to write a small typed wrapper in your application. Have it forward each call with the corresponding method and preserve path-specific required options and response types. If callers also expect the old response shape, adapt that in the wrapper.
 
@@ -17,9 +17,9 @@ If you want to keep existing call sites such as `api.GET(path, options)`, ask yo
 | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Default import of `createClient`                                           | Named import `import { createClient } from "@openapi-content-mapper/fetch"`.                                                                                           |
 | `createClient<paths, Media>(...)`                                          | `createClient<paths>({ baseUrl, fetch })`. Supply only the options the app uses. Check callers that relied on the media type filter.                                   |
-| `api.GET(path, options)`                                                   | Use `api(path, { ...options, method: "GET" })`. Apply the same rewrite for the other methods.                                                                          |
-| `createPathBasedClient`, `wrapAsPathBasedClient`, `api[path].GET(options)` | Use `createClient` and `api(path, { ...options, method: "GET" })`.                                                                                                     |
-| `api.request("get", path, options)`                                        | Use `api(path, { ...options, method: "GET" })`. Narrow a dynamic method to the operations declared on the path.                                                        |
+| `api.GET(path, options)`                                                   | Use `api.request(path, { ...options, method: "GET" })`. Apply the same rewrite for the other methods.                                                                  |
+| `createPathBasedClient`, `wrapAsPathBasedClient`, `api[path].GET(options)` | Use `createClient` and `api.request(path, { ...options, method: "GET" })`.                                                                                             |
+| `api.request("get", path, options)`                                        | Use `api.request(path, { ...options, method: "GET" })`. Narrow a dynamic method to the operations declared on the path.                                                |
 | OpenAPI 3.2 operations                                                     | Pass `method: "QUERY"` for `query`. Pass `method: "COPY"` when that path declares `COPY` under `additionalOperations`. Preserve its exact spelling.                    |
 | Imports such as `Client`, `MethodResponse`, or `mergeHeaders`              | Infer the client with `typeof api`. Infer parsed data from an endpoint function that returns it. Keep standalone helpers imported from the old package until replaced. |
 
@@ -33,7 +33,7 @@ This example assumes the endpoint returns a JSON pet on 200 and a JSON error wit
 -const { data, error, response } = await api.GET("/pets/{id}", options);
 -if (!response.ok) throw new Error(error?.message);
 -return data;
-+const res = await api("/pets/{id}", { ...options, method: "GET" });
++const res = await api.request("/pets/{id}", { ...options, method: "GET" });
 +if (!res.ok) throw new Error((await res.json()).message);
 +return res.json();
 ```

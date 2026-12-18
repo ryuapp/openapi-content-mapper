@@ -63,9 +63,9 @@ describe("generated OpenAPI fixture types", () => {
     const api = createClient<paths>();
 
     // @ts-expect-error methods absent from the schema cannot be called
-    void api("/ping", { method: "POST" });
+    void api.request("/ping", { method: "POST" });
     // @ts-expect-error operations without request bodies cannot accept a body
-    void api("/ping", { method: "GET", body: {} });
+    void api.request("/ping", { method: "GET", body: {} });
     expectTypeOf<Ping["get"]["responses"][204]["headers"]>().toEqualTypeOf<{
       [name: string]: unknown;
     }>();
@@ -311,35 +311,41 @@ describe("generated OpenAPI fixture types", () => {
       path: { id: 1 },
       query: { mode: "exact" as const },
     };
-    void client("/search/{id}", {
+    void client.request("/search/{id}", {
       method: "GET",
       params,
       headers: { "X-Request-ID": "req", Cookie: "token=abc" },
     });
-    void client("/search/{id}", {
+    void client.request("/search/{id}", {
       method: "POST",
       params: { path: { id: 1 } },
       body: { id: 1, name: "a" },
     });
-    void client("/search/{id}", {
+    void client.request("/search/{id}", {
       method: "GET",
       // @ts-expect-error required query parameters cannot be omitted
       params: { path: { id: 1 } },
     });
-    // @ts-expect-error path id is numeric
-    void client("/search/{id}", { method: "GET", params: { ...params, path: { id: "1" } } });
-    // @ts-expect-error the query enum does not include this value
-    void client("/search/{id}", { method: "GET", params: { ...params, query: { mode: "other" } } });
+    void client.request("/search/{id}", {
+      method: "GET",
+      // @ts-expect-error path id is numeric
+      params: { ...params, path: { id: "1" } },
+    });
+    void client.request("/search/{id}", {
+      method: "GET",
+      // @ts-expect-error the query enum does not include this value
+      params: { ...params, query: { mode: "other" } },
+    });
     // @ts-expect-error cookie parameters belong in native headers or browser credentials
-    void client("/search/{id}", { method: "GET", params: { ...params, cookie: {} } });
-    void client("/search/{id}", {
+    void client.request("/search/{id}", { method: "GET", params: { ...params, cookie: {} } });
+    void client.request("/search/{id}", {
       method: "POST",
       params: { path: { id: 1 } },
       // @ts-expect-error the request body requires name
       body: { id: 1 },
     });
     // @ts-expect-error GET has no request body
-    void client("/search/{id}", { method: "GET", params, body: { id: 1, name: "a" } });
+    void client.request("/search/{id}", { method: "GET", params, body: { id: 1, name: "a" } });
   });
   it("preserves inherited and overridden parameters and response types across operations", () => {
     type Get = MatrixPaths["/records/{id}"]["get"];
@@ -357,14 +363,14 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Get["responses"][404]["content"]["application/json"]>().toEqualTypeOf<string>();
     expectTypeOf<Delete["responses"][204]["content"]>().toEqualTypeOf<undefined>();
     const client = createClient<MatrixPaths>();
-    void client("/records/{id}", {
+    void client.request("/records/{id}", {
       method: "GET",
       params: { path: { id: "a" }, query: { version: "current" } },
     });
-    void client("/records/{id}", { method: "DELETE", params: { path: { id: "a" } } });
+    void client.request("/records/{id}", { method: "DELETE", params: { path: { id: "a" } } });
     // @ts-expect-error GET overrides the query parameter and makes it required
-    void client("/records/{id}", { method: "GET", params: { path: { id: "a" } } });
-    void client("/records/{id}", {
+    void client.request("/records/{id}", { method: "GET", params: { path: { id: "a" } } });
+    void client.request("/records/{id}", {
       method: "DELETE",
       // @ts-expect-error DELETE retains the inherited numeric query type
       params: { path: { id: "a" }, query: { version: "current" } },
@@ -388,18 +394,18 @@ describe("generated OpenAPI fixture types", () => {
       Item["get"]["responses"][200]["content"]["application/json"]["id"]
     >().toEqualTypeOf<number>();
     const client = createClient<ExternalItemPaths>();
-    void client("/users/{id}", {
+    void client.request("/users/{id}", {
       method: "GET",
       params: { path: { id: "1" }, query: { page: 2 } },
     });
-    void client("/users/{id}", { method: "DELETE", params: { path: { id: "1" } } });
-    void client("/users/{id}", {
+    void client.request("/users/{id}", { method: "DELETE", params: { path: { id: "1" } } });
+    void client.request("/users/{id}", {
       method: "GET",
       // @ts-expect-error the operation overrides page with a required numeric value
       params: { path: { id: "1" }, query: { page: "2" } },
     });
     // @ts-expect-error the inherited path parameter is required
-    void client("/users/{id}", { method: "POST" });
+    void client.request("/users/{id}", { method: "POST" });
   });
   it("uses empty enum types in requests and responses", () => {
     type Empty = EnumPaths["/empty"]["get"]["responses"][200]["content"]["application/json"];
@@ -409,10 +415,10 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Empty>().toEqualTypeOf<never>();
     expectTypeOf<Nullable>().toBeNever();
     const client = createClient<EnumPaths>();
-    const response = client("/nullable", { method: "GET" });
+    const response = client.request("/nullable", { method: "GET" });
     expectTypeOf<Json<typeof response>>().toBeNever();
     // @ts-expect-error the required body has no permitted values
-    void client("/empty", { method: "POST", body: "value" });
+    void client.request("/empty", { method: "POST", body: "value" });
   });
   it("keeps the standalone schema combinations aligned with the main fixture", () => {
     type Names = keyof CombinationComponents["schemas"];
@@ -428,16 +434,16 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<
       PointerPaths["/unicode"]["get"]["responses"][200]["content"]["application/json"]
     >().toEqualTypeOf<number>();
-    void createClient<PointerPaths>()("/escaped", { method: "GET" });
+    void createClient<PointerPaths>().request("/escaped", { method: "GET" });
   });
   it("requires path parameters that share names with object prototype members", () => {
     const client = createClient<paths>();
-    void client("/inherited/{toString}", {
+    void client.request("/inherited/{toString}", {
       method: "GET",
       params: { path: { toString: "explicit" } },
     });
     // @ts-expect-error the toString path parameter is required
-    void client("/inherited/{toString}", { method: "GET", params: { path: {} } });
+    void client.request("/inherited/{toString}", { method: "GET", params: { path: {} } });
   });
   it("generates numeric literals outside the 64-bit range from YAML", () => {
     type Value =
@@ -458,14 +464,14 @@ describe("generated OpenAPI fixture types", () => {
       "X-Filter"?: { role: string; active?: boolean };
     }>();
     const client = createClient<HeaderPaths>();
-    void client("/search", {
+    void client.request("/search", {
       method: "GET",
       headers: { "X-Ids": [1, 2], "X-Filter": { role: "admin" } },
     });
     // @ts-expect-error X-Ids requires an array of numbers
-    void client("/search", { method: "GET", headers: { "X-Ids": "1,2" } });
+    void client.request("/search", { method: "GET", headers: { "X-Ids": "1,2" } });
     // @ts-expect-error params.header cannot supply the required X-Ids header
-    void client("/search", { method: "GET", params: { header: { "X-Ids": [1, 2] } } });
+    void client.request("/search", { method: "GET", params: { header: { "X-Ids": [1, 2] } } });
   });
   it("resolves the same external schema from multiple paths", () => {
     type Alpha = RepeatedPaths["/alpha"]["get"]["responses"][200]["content"]["application/json"];
@@ -474,7 +480,7 @@ describe("generated OpenAPI fixture types", () => {
 
     expectTypeOf<Alpha>().toEqualTypeOf<Beta>();
     expectTypeOf<Alpha["id"]>().toEqualTypeOf<number>();
-    void createClient<RepeatedPaths>()("/beta", { method: "GET" });
+    void createClient<RepeatedPaths>().request("/beta", { method: "GET" });
   });
   it("merges non-overlapping path item reference fields", () => {
     type Path = paths["/reference/{id}"];
@@ -484,7 +490,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<
       Path["get"]["responses"][200]["content"]["application/json"]
     >().toEqualTypeOf<string>();
-    void createClient<paths>()("/reference/{id}", {
+    void createClient<paths>().request("/reference/{id}", {
       method: "POST",
       params: { path: { id: "1" } },
     });
@@ -504,16 +510,16 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<GetParams["header"]>().toEqualTypeOf<{ page?: boolean } | undefined>();
     expectTypeOf<DeleteParams["query"]>().toEqualTypeOf<{ page?: string } | undefined>();
     const client = createClient<paths>();
-    void client("/override/{id}", {
+    void client.request("/override/{id}", {
       method: "GET",
       params: { path: { id: "1" }, query: { page: 2 } },
     });
-    void client("/override/{id}", {
+    void client.request("/override/{id}", {
       method: "GET",
       params: { path: { id: "1" }, query: { page: 2 } },
       headers: { page: true },
     });
-    void client("/override/{id}", {
+    void client.request("/override/{id}", {
       method: "GET",
       // @ts-expect-error the operation makes page a required numeric query parameter
       params: { path: { id: "1" }, query: { page: "2" } },
@@ -549,11 +555,11 @@ describe("generated OpenAPI fixture types", () => {
       NonNullable<paths["/empty"]["post"]["requestBody"]>["content"]["*/*"]
     >().toEqualTypeOf<undefined>();
     const client = createClient<paths>();
-    void client("/items/{ids}/{filter}", {
+    void client.request("/items/{ids}/{filter}", {
       method: "GET",
       params: { path: { ids: ["a", "b"], filter: { state: "new" } } },
     });
-    void client("/items/{ids}/{filter}", {
+    void client.request("/items/{ids}/{filter}", {
       method: "GET",
       params: { path: { ids: ["a"], filter: { state: "new" } } },
       pathSerializer(path, params) {
@@ -567,17 +573,20 @@ describe("generated OpenAPI fixture types", () => {
         return "";
       },
     });
-    void client("/items/{ids}/{filter}", {
+    void client.request("/items/{ids}/{filter}", {
       method: "GET",
       // @ts-expect-error the array path parameter requires string items
       params: { path: { ids: [1], filter: { state: "new" } } },
     });
     expectTypeOf(
-      client("/pets/{id}", { method: "GET", params: { path: { id: "1" } } }),
+      client.request("/pets/{id}", { method: "GET", params: { path: { id: "1" } } }),
     ).toMatchTypeOf<Promise<unknown>>();
-    const textResult = client("/pets/{id}", { method: "GET", params: { path: { id: "1" } } });
+    const textResult = client.request("/pets/{id}", {
+      method: "GET",
+      params: { path: { id: "1" } },
+    });
     expectTypeOf<Awaited<ReturnType<Awaited<typeof textResult>["text"]>>>().toEqualTypeOf<string>();
-    void client("/pets/{id}", {
+    void client.request("/pets/{id}", {
       method: "GET",
       params: { path: { id: "1" }, query: { includeOwner: true } },
       querySerializer(query) {
@@ -585,33 +594,36 @@ describe("generated OpenAPI fixture types", () => {
       },
     });
     // @ts-expect-error path parameters are required
-    void client("/pets/{id}", { method: "GET" });
-    void client("/pets/{id}", {
+    void client.request("/pets/{id}", { method: "GET" });
+    void client.request("/pets/{id}", {
       method: "GET",
       // @ts-expect-error query parameter must be boolean
       params: { path: { id: "1" }, query: { includeOwner: 1 } },
     });
-    void client("/pets/{id}", {
+    void client.request("/pets/{id}", {
       method: "GET",
       // @ts-expect-error undeclared query keys are rejected
       params: { path: { id: "1" }, query: { unexpected: true } },
     });
-    void client("/pets/{id}", {
+    void client.request("/pets/{id}", {
       method: "GET",
       // @ts-expect-error declared query keys do not permit additional keys
       params: { path: { id: "1" }, query: { includeOwner: true, unexpected: true } },
     });
     // @ts-expect-error undeclared path keys are rejected
-    void client("/pets/{id}", { method: "GET", params: { path: { id: "1", other: "2" } } });
+    void client.request("/pets/{id}", { method: "GET", params: { path: { id: "1", other: "2" } } });
     const extraQuery = { includeOwner: true, extra: "bad" };
-    // @ts-expect-error extra keys are rejected even through variables
-    void client("/pets/{id}", { method: "GET", params: { path: { id: "1" }, query: extraQuery } });
+    void client.request("/pets/{id}", {
+      method: "GET",
+      // @ts-expect-error extra keys are rejected even through variables
+      params: { path: { id: "1" }, query: extraQuery },
+    });
 
     type DictionaryPaths = {
       "/search": { get: { parameters: { query?: Record<string, string> }; responses: {} } };
     };
 
-    void createClient<DictionaryPaths>()("/search", {
+    void createClient<DictionaryPaths>().request("/search", {
       method: "GET",
       params: { query: { any: "value" } },
     });
@@ -666,7 +678,7 @@ describe("generated OpenAPI fixture types", () => {
     >();
     const emptyClient = createClient<EmptyPaths>();
     // @ts-expect-error an empty paths object has no callable paths
-    void emptyClient("/missing", { method: "GET" });
+    void emptyClient.request("/missing", { method: "GET" });
     expectTypeOf<components["schemas"]["Node"]["next"]>().toEqualTypeOf<
       components["schemas"]["Node"] | undefined
     >();
@@ -769,7 +781,7 @@ describe("generated OpenAPI fixture types", () => {
     assertType<ArrayOrObject>({});
     // @ts-expect-error the array branch excludes green
     assertType<ArrayOrObject>(["green"]);
-    const response = createClient<ExternalPaths>()("/array-or-object", { method: "GET" });
+    const response = createClient<ExternalPaths>().request("/array-or-object", { method: "GET" });
     expectTypeOf<Json<typeof response>>().toEqualTypeOf<ArrayOrObject>();
     expectTypeOf<keyof ExternalPaths>().toEqualTypeOf<
       | "/categories"
@@ -844,14 +856,14 @@ describe("generated OpenAPI fixture types", () => {
   });
   it("narrows exact, range and default responses by status and ok", async () => {
     const client = createClient<DefaultPaths>();
-    const fallback = await client("/fallback", { method: "GET" });
+    const fallback = await client.request("/fallback", { method: "GET" });
     expectTypeOf(await fallback.json()).toEqualTypeOf<string>();
     if (fallback.ok) {
       expectTypeOf(await fallback.json()).toEqualTypeOf<string>();
     } else {
       expectTypeOf(await fallback.json()).toEqualTypeOf<string>();
     }
-    const mixed = await client("/mixed", { method: "GET" });
+    const mixed = await client.request("/mixed", { method: "GET" });
     if (mixed.status === 200) {
       expectTypeOf(await mixed.json()).toEqualTypeOf<number>();
     }
@@ -861,7 +873,7 @@ describe("generated OpenAPI fixture types", () => {
     if (!mixed.ok) {
       expectTypeOf(await mixed.json()).toEqualTypeOf<string>();
     }
-    const range = await client("/range", { method: "GET" });
+    const range = await client.request("/range", { method: "GET" });
     if (range.ok) {
       expectTypeOf(await range.json()).toEqualTypeOf<boolean>();
     } else {
@@ -870,9 +882,9 @@ describe("generated OpenAPI fixture types", () => {
     if (range.status === 204) {
       expectTypeOf(await range.json()).toBeNever();
     }
-    const noContent = await client("/no-content", { method: "GET" });
+    const noContent = await client.request("/no-content", { method: "GET" });
     expectTypeOf(await noContent.json()).toBeNever();
-    const representations = await client("/representations", { method: "GET" });
+    const representations = await client.request("/representations", { method: "GET" });
     if (representations.ok) {
       expectTypeOf(await representations.json()).toEqualTypeOf<string | { code: number }>();
     } else {
@@ -883,14 +895,14 @@ describe("generated OpenAPI fixture types", () => {
   });
   it("accepts each declared request media type", () => {
     const client = createClient<BodyPaths>();
-    void client("/messages", { method: "POST", body: { message: "hello" } });
-    void client("/messages", {
+    void client.request("/messages", { method: "POST", body: { message: "hello" } });
+    void client.request("/messages", {
       method: "POST",
       headers: { "content-type": "text/plain" },
       body: "hello",
     });
     // @ts-expect-error a number matches neither declared media type
-    void client("/messages", { method: "POST", body: 42 });
+    void client.request("/messages", { method: "POST", body: 42 });
   });
   it("uses boolean schemas and unspecified media schemas", () => {
     type Post = BodyPaths["/boolean-schemas"]["post"];
@@ -901,7 +913,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<
       Post["responses"][415]["content"]["application/octet-stream"]
     >().toEqualTypeOf<unknown>();
-    void createClient<BodyPaths>()("/boolean-schemas", {
+    void createClient<BodyPaths>().request("/boolean-schemas", {
       method: "POST",
       body: { arbitrary: ["value"] },
     });
@@ -918,9 +930,9 @@ describe("generated OpenAPI fixture types", () => {
       accepted?: boolean;
     }>();
     const client = createClient<BodyPaths>();
-    void client("/referenced", { method: "POST", body: {} });
+    void client.request("/referenced", { method: "POST", body: {} });
     // @ts-expect-error the referenced request body is required
-    void client("/referenced", { method: "POST" });
+    void client.request("/referenced", { method: "POST" });
   });
   it("applies parent required keys to allOf properties", () => {
     type Combined = components["schemas"]["RequiredComposition"];

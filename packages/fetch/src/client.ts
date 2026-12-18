@@ -40,5 +40,5 @@ export function createClient<P>({
   }
 
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The runtime implementation serves every schema-specific call signature.
-  return request as Client<P>;
+  return { request: request as Client<P>["request"] };
 }

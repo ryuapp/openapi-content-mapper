@@ -8,7 +8,7 @@ test("text enums and constants reach native response readers and clones", async 
   expectTypeOf<paths["/literal"]["get"]["responses"][200]["content"]["text/plain"]>().toEqualTypeOf<
     "ok" | "ng"
   >();
-  const response = await api("/literal", { method: "GET" });
+  const response = await api.request("/literal", { method: "GET" });
   expectTypeOf(response).toMatchTypeOf<Response>();
   expectTypeOf(await response.text()).toEqualTypeOf<"ok" | "ng" | "bad">();
   if (response.status === 200) {
@@ -27,12 +27,12 @@ test("text enums and constants reach native response readers and clones", async 
   if (clone.status === 200) {
     expectTypeOf(await clone.text()).toEqualTypeOf<"ok" | "ng">();
   }
-  const constant = await api("/constant", { method: "GET" });
+  const constant = await api.request("/constant", { method: "GET" });
   expectTypeOf(await constant.text()).toEqualTypeOf<"ready">();
 });
 
 test("text response types follow exact, range and default status precedence", async () => {
-  const response = await api("/ranges", { method: "GET" });
+  const response = await api.request("/ranges", { method: "GET" });
   if (response.status === 200) {
     expectTypeOf(await response.text()).toEqualTypeOf<"exact">();
   }
@@ -53,23 +53,23 @@ test("text response types follow exact, range and default status precedence", as
 });
 
 test("multiple text formats preserve their string literals", async () => {
-  const response = await api("/text-formats", { method: "GET" });
+  const response = await api.request("/text-formats", { method: "GET" });
   expectTypeOf(await response.text()).toEqualTypeOf<"plain" | "csv">();
 });
 
 test("non-text representations and unknown schemas keep the native string type", async () => {
-  const mixed = await api("/mixed", { method: "GET" });
+  const mixed = await api.request("/mixed", { method: "GET" });
   expectTypeOf(await mixed.text()).toEqualTypeOf<string>();
   expectTypeOf(await mixed.json()).toEqualTypeOf<{ ok: boolean }>();
-  const unknown = await api("/unknown", { method: "GET" });
+  const unknown = await api.request("/unknown", { method: "GET" });
   expectTypeOf(await unknown.text()).toEqualTypeOf<string>();
-  const nonString = await api("/non-string", { method: "GET" });
+  const nonString = await api.request("/non-string", { method: "GET" });
   expectTypeOf(await nonString.text()).toEqualTypeOf<string>();
 });
 
 test("HEAD and empty response bodies resolve to the empty string", async () => {
-  const empty = await api("/empty", { method: "GET" });
+  const empty = await api.request("/empty", { method: "GET" });
   expectTypeOf(await empty.text()).toEqualTypeOf<"">();
-  const head = await api("/empty", { method: "HEAD" });
+  const head = await api.request("/empty", { method: "HEAD" });
   expectTypeOf(await head.clone().text()).toEqualTypeOf<"">();
 });

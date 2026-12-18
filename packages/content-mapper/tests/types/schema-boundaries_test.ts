@@ -68,9 +68,9 @@ test("a real property named $defs is independent of schema metadata", () => {
 
 test("client request and response types use payload shapes without definitions", async () => {
   const api = createClient<paths>();
-  const response = await api("/input", { method: "POST", body: { name: "Demo" } });
+  const response = await api.request("/input", { method: "POST", body: { name: "Demo" } });
   expectTypeOf(await response.json()).toEqualTypeOf<Schemas["Input"]>();
   expectTypeOf<Awaited<ReturnType<typeof response.json>>["name"]>().toEqualTypeOf<string>();
   // @ts-expect-error schema metadata is not a substitute for required body data
-  void api("/input", { method: "POST", body: { $defs: { Name: "Demo" } } });
+  void api.request("/input", { method: "POST", body: { $defs: { Name: "Demo" } } });
 });

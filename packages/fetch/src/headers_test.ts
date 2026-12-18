@@ -17,7 +17,7 @@ test("simple headers flatten lists and objects without percent encoding", () => 
 test("nested header values reject the request before dispatch", async () => {
   const fetcher = vi.fn<typeof fetch>();
   await expect(
-    createClient({ fetch: fetcher })("/search", {
+    createClient({ fetch: fetcher }).request("/search", {
       method: "GET",
       headers: { "x-options": { nested: {} } },
     }),

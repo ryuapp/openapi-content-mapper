@@ -48,7 +48,7 @@ import { createClient } from "@openapi-content-mapper/fetch";
 
 const api = createClient<paths>({ baseUrl: "https://example.com" });
 
-const res = await api("/pets/{id}", {
+const res = await api.request("/pets/{id}", {
   method: "GET",
   params: { path: { id: "1" } },
 });
