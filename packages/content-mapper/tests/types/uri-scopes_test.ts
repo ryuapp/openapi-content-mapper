@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components, paths } from "../snapshots/types/uri-scopes.yaml.snap.ts";
 import type { paths as ExternalPaths } from "../snapshots/types/uri-self.yaml.snap.ts";
 
@@ -37,6 +37,5 @@ test("self and schema identifiers resolve to registered local files", () => {
     ExternalPaths["/event"]["post"]["requestBody"]["content"]["application/json"]
   >().toEqualTypeOf<SharedRecord>();
   // @ts-expect-error identifiers must not hide the required payload name
-  const incomplete: Event["payload"] = {};
-  void incomplete;
+  assertType<Event["payload"]>({});
 });

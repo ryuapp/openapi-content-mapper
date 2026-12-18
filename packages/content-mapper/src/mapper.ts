@@ -3,7 +3,7 @@ import process from "node:process";
 import { dirname, isAbsolute, relative, resolve } from "node:path";
 import source coreModule from "../dist/core.wasm";
 import { bundle, bundleKey, openProject } from "./references.ts";
-import { isObject, sourceJson, SourceError } from "./types.ts";
+import { isObject, sourceJson } from "./types.ts";
 import type {
   ExternalDocument,
   JsonValue,
@@ -11,6 +11,7 @@ import type {
   ParsedDocument,
   Project,
   SourceDocument,
+  SourceError,
 } from "./types.ts";
 
 type PositionEncoding = "utf-8" | "utf-16";
@@ -366,7 +367,7 @@ function parse(content: string, fileName: string): ParsedDocument {
         : content.slice(0, result.start);
     const line = before.split("\n").length;
     const column = before.length - before.lastIndexOf("\n");
-    const error = new SourceError(
+    const error: SourceError = new Error(
       `Invalid or unsupported JSON/JSONC/YAML in ${fileName} at line ${line}, column ${column} (${result.name}).`,
     );
     error.sourceFile = fileName;
@@ -948,8 +949,7 @@ function transformDocument(
         bundled = true;
       }
     } catch (error) {
-      const details =
-        error instanceof Error ? (error as SourceError) : new SourceError(String(error));
+      const details: SourceError = error instanceof Error ? error : new Error(String(error));
       let start = 0;
       if (details.sourceFile === fileName) {
         if (details.sourceOffset != null) {

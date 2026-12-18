@@ -27,10 +27,8 @@ test("status and ok narrow JSON types, including through native clones", async (
   if (clone.status === 200) {
     expectTypeOf(await clone.json()).toEqualTypeOf<{ name: string }>();
   }
-  // @ts-expect-error the native response has no parsed data wrapper
-  void response.data;
-  // @ts-expect-error the native response has no parsed error wrapper
-  void response.error;
+  expectTypeOf(response).not.toHaveProperty("data");
+  expectTypeOf(response).not.toHaveProperty("error");
 });
 
 test("exact statuses override ranges and ranges override default", async () => {

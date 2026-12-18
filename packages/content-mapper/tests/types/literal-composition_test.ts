@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import { createClient } from "@openapi-content-mapper/fetch";
 import type { components, paths } from "../snapshots/types/literal-composition.yaml.snap.ts";
 
@@ -9,27 +9,24 @@ test("enum values remain narrow alongside anyOf, allOf and oneOf", () => {
   expectTypeOf<Schemas["EnumAllOf"]>().toEqualTypeOf<"red" | "blue">();
   expectTypeOf<Schemas["EnumOneOf"]>().toEqualTypeOf<"red" | "blue">();
   // @ts-expect-error the string branch must not widen the enum
-  const invalid: Schemas["EnumAnyOf"] = "green";
+  assertType<Schemas["EnumAnyOf"]>("green");
   // @ts-expect-error numeric branches cannot widen the enum either
-  const number: Schemas["EnumOneOf"] = 1;
-  void [invalid, number];
+  assertType<Schemas["EnumOneOf"]>(1);
 });
 
 test("primitive constants remain literal types alongside a composition", () => {
   expectTypeOf<Schemas["ConstString"]>().toEqualTypeOf<"fixed">();
   // @ts-expect-error anyOf does not allow arbitrary strings
-  const invalid: Schemas["ConstString"] = "other";
-  void invalid;
+  assertType<Schemas["ConstString"]>("other");
 });
 
 test("object and array constants retain exact values and tuple lengths", () => {
   expectTypeOf<Schemas["ConstObject"]>().toEqualTypeOf<{ kind: "fixed"; count: 1 }>();
   expectTypeOf<Schemas["ConstArray"]>().toEqualTypeOf<[1, "two"]>();
   // @ts-expect-error the constant's count property is still required
-  const missing: Schemas["ConstObject"] = { kind: "fixed" };
+  assertType<Schemas["ConstObject"]>({ kind: "fixed" });
   // @ts-expect-error an array branch cannot widen a constant object
-  const array: Schemas["ConstObject"] = ["fixed"];
-  void [missing, array];
+  assertType<Schemas["ConstObject"]>(["fixed"]);
 });
 
 test("literal constraints reach request parameters, bodies and responses", () => {

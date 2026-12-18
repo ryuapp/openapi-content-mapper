@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components } from "../snapshots/types/discriminator-mapping-cache.yaml.snap.ts";
 
 type Schemas = components["schemas"];
@@ -17,8 +17,7 @@ test("mapping metadata does not add a second property constraint", () => {
   expectTypeOf<Extract<keyof Schemas["Alpha"], "other">>().toEqualTypeOf<never>();
   expectTypeOf<Extract<keyof Schemas["Beta"], "other">>().toEqualTypeOf<never>();
   // @ts-expect-error the inherited required property still applies
-  const invalid: Schemas["Alpha"] = { id: "alpha" };
-  void invalid;
+  assertType<Schemas["Alpha"]>({ id: "alpha" });
 });
 
 test("default and unmapped branches retain inherited requirements", () => {

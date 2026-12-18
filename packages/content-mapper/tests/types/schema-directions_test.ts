@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import { createClient } from "@openapi-content-mapper/fetch";
 import type { components, paths } from "../snapshots/types/schema-directions.yaml.snap.ts";
 
@@ -12,17 +12,16 @@ test("shared components retain fields while request and response types follow di
   >();
   expectTypeOf<"id" extends keyof Input ? true : false>().toEqualTypeOf<false>();
   expectTypeOf<"password" extends keyof Output ? true : false>().toEqualTypeOf<false>();
-  const input: Input = {
+  assertType<Input>({
     name: "Demo",
     password: "secret",
     children: [{ name: "child", password: "s" }],
-  };
-  const output: Output = { id: "1", name: "Demo", children: [{ id: "2", name: "child" }] };
+  });
+  assertType<Output>({ id: "1", name: "Demo", children: [{ id: "2", name: "child" }] });
   // @ts-expect-error write-only fields remain required in requests
-  const missingPassword: Input = { name: "Demo" };
+  assertType<Input>({ name: "Demo" });
   // @ts-expect-error read-only fields remain required in responses
-  const missingId: Output = { name: "Demo" };
-  void [input, output, missingPassword, missingId];
+  assertType<Output>({ name: "Demo" });
 });
 
 test("direction follows nested objects, recursive dictionaries and tuples", () => {
@@ -45,11 +44,10 @@ test("allOf retains required fields in each direction", () => {
 
   type Response = paths["/composed"]["post"]["responses"][200]["content"]["application/json"];
 
-  const input: Request = { name: "Demo", password: "secret", key: "k" };
-  const output: Response = { id: "1", name: "Demo", trace: "t" };
+  assertType<Request>({ name: "Demo", password: "secret", key: "k" });
+  assertType<Response>({ id: "1", name: "Demo", trace: "t" });
   // @ts-expect-error allOf does not make write-only fields optional in requests
-  const missing: Request = { name: "Demo", password: "secret" };
-  void [input, output, missing];
+  assertType<Request>({ name: "Demo", password: "secret" });
 });
 
 test("multipart binary fields accept Blob and File without changing JSON schema types", () => {

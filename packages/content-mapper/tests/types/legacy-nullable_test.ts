@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import { createClient } from "@openapi-content-mapper/fetch";
 import type { components, paths } from "../snapshots/types/legacy-nullable.yaml.snap.ts";
 
@@ -77,12 +77,11 @@ test("legacy nullable applies to scalars, enums, arrays, references and composit
   expectTypeOf<Schemas["Choice"]>().toEqualTypeOf<string | number>();
   expectTypeOf<Schemas["Wrapped"]>().toEqualTypeOf<string>();
   expectTypeOf<Schemas["NonNullable"]>().toEqualTypeOf<string>();
-  const object: Schemas["Intersection"] = { id: "1" };
-  const nullable: Schemas["Intersection"] = null;
-  const closed: Schemas["Closed"] = null;
+  assertType<Schemas["Intersection"]>({ id: "1" });
+  assertType<Schemas["Intersection"]>(null);
+  assertType<Schemas["Closed"]>(null);
   // @ts-expect-error nullable object intersections still reject primitive values
-  const wrong: Schemas["Intersection"] = "1";
-  void [object, nullable, closed, wrong];
+  assertType<Schemas["Intersection"]>("1");
 });
 
 test("nullable widens the declared type subject to every composition constraint", () => {
@@ -106,29 +105,27 @@ test("nullable remains independent of optionality and request/response direction
     next: { name: null, secret: "s" },
     children: [{ name: null, secret: "s" }],
   };
-  const output: Output = {
+  assertType<Output>({
     id: "1",
     name: null,
     next: { id: "2", name: null },
     children: [{ id: "2", name: null }],
-  };
+  });
   expectTypeOf<Input["name"]>().toEqualTypeOf<string | null>();
   expectTypeOf<Extract<Input["next"], null>>().toBeNever();
   expectTypeOf<Extract<Output["next"], null>>().toBeNever();
   expectTypeOf<"id" extends keyof Input ? true : false>().toEqualTypeOf<false>();
   expectTypeOf<"secret" extends keyof Output ? true : false>().toEqualTypeOf<false>();
   // @ts-expect-error nullable properties can still be required
-  const missing: Input = { secret: "s" };
+  assertType<Input>({ secret: "s" });
   const api = createClient<paths>();
   void api("/records", { method: "POST", body: input });
-  void [output, missing];
 });
 
 test("legacy nullable multipart fields retain null alongside Blob and File", () => {
   type Body = paths["/upload"]["post"]["requestBody"]["content"]["multipart/form-data"];
 
   expectTypeOf<Body["file"]>().toEqualTypeOf<Blob | null>();
-  const file: Body = { file: new File([], "image.png") };
-  const empty: Body = { file: null };
-  void [file, empty];
+  assertType<Body>({ file: new File([], "image.png") });
+  assertType<Body>({ file: null });
 });

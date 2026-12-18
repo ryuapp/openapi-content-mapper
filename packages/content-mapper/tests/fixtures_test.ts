@@ -444,7 +444,7 @@ test("JSON source mappings distinguish repeated keys and map escaped keys", () =
       JSON.parse(`"${source.slice(original, original + originalLength)}"`),
     );
   }
-  const quoteSource = '{"openapi":"3.1.0","paths":{"/a\\\"b":{"get":{"responses":{}}}}}';
+  const quoteSource = '{"openapi":"3.1.0","paths":{"/a\\"b":{"get":{"responses":{}}}}}';
   const quoteResult = transform(quoteSource, "api.json");
   assert.ok(
     quoteResult.mappings.some(

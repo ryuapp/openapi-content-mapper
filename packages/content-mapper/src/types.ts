@@ -42,7 +42,7 @@ export interface ParsedDocument {
   mappings: Mapping[];
 }
 
-export class SourceError extends Error {
+export interface SourceError extends Error {
   sourceFile?: string;
   sourceOffset?: number;
   reference?: string;

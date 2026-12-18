@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components } from "../snapshots/types/one-of.yaml.snap.ts";
 
 type Schemas = components["schemas"];
@@ -35,11 +35,10 @@ test("oneOf preserves a single empty array match and existing length bounds", ()
 });
 
 test("oneOf can exclude empty arrays from recursive choices", () => {
-  const nested: Schemas["RecursiveArrayChoice"] = [["text"]];
+  assertType<Schemas["RecursiveArrayChoice"]>([["text"]]);
 
   expectTypeOf<[]>().not.toExtend<Schemas["RecursiveArrayChoice"]>();
   expectTypeOf<[[]]>().not.toExtend<Schemas["RecursiveArrayChoice"]>();
-  void nested;
 });
 
 test("oneOf tests property values as well as presence", () => {

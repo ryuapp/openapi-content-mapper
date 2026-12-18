@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components } from "../snapshots/types/property-names.yaml.snap.ts";
 
 type Schemas = components["schemas"];
@@ -13,12 +13,11 @@ test("an enum of property names limits optional dictionary keys", () => {
   expectTypeOf<string>().toExtend<Schemas["ImplicitObject"]>();
   expectTypeOf<{ ZZZ: true }>().not.toExtend<Schemas["ImplicitObject"]>();
 
-  const mixed = {
+  assertType<Schemas["Settings"]>({
     USD: true,
     // @ts-expect-error A valid property does not permit keys outside the enum.
     ZZZ: true,
-  } satisfies Schemas["Settings"];
-  void mixed;
+  });
 });
 
 test("propertyNames preserves declared fields, requirements and recursive values", () => {

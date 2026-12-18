@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import { createClient } from "@openapi-content-mapper/fetch";
 import type {
   components,
@@ -12,20 +12,18 @@ test("explicit parent mappings survive inline and root child discriminators", ()
   expectTypeOf<Schemas["ChildAlias"]>().toEqualTypeOf<Schemas["Child"]>();
   expectTypeOf<Schemas["OwnDiscriminator"]["kind"]>().toEqualTypeOf<"#sample.Own">();
   // @ts-expect-error an inferred schema name must not replace an explicit mapping
-  const wrong: Schemas["Child"] = { id: "child", kind: "Child", value: 1 };
-  void wrong;
+  assertType<Schemas["Child"]>({ id: "child", kind: "Child", value: 1 });
 });
 
 test("mapped grandchildren and recursive children preserve their distinct literal tags", () => {
   expectTypeOf<Schemas["Leaf"]["kind"]>().toEqualTypeOf<"#sample.Leaf">();
   expectTypeOf<NonNullable<Schemas["Child"]["next"]>>().toEqualTypeOf<Schemas["Child"]>();
-  const leaf: Schemas["Leaf"] = {
+  assertType<Schemas["Leaf"]>({
     id: "leaf",
     kind: "#sample.Leaf",
     value: 1,
     detail: "mapped",
-  };
-  void leaf;
+  });
 });
 
 test("mappings apply without oneOf or inheritance and allow mutual reference targets", () => {

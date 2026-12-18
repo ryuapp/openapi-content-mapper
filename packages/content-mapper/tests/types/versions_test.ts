@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, it } from "vite-plus/test";
+import { assertType, describe, expectTypeOf, it } from "vite-plus/test";
 import { createClient } from "@openapi-content-mapper/fetch";
 import type {
   paths as Paths31,
@@ -26,12 +26,11 @@ describe("OpenAPI version support", () => {
       count: number;
     }>();
     // @ts-expect-error a nullable property is still required
-    const missingName: Schemas["Entry"] = { id: 1 };
+    assertType<Schemas["Entry"]>({ id: 1 });
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This assertion supplies a compile-time test value; the test is never executed.
     const entry = {} as Schemas["Entry"];
     // @ts-expect-error readOnly is retained
     entry.id = 2;
-    void missingName;
   });
 
   it("uses OpenAPI 3.1 component references with the fetch client", () => {
@@ -177,7 +176,7 @@ describe("OpenAPI version support", () => {
 
     expectTypeOf<{ id: string; count: number }[]>().toMatchTypeOf<Combined>();
     // @ts-expect-error itemSchema constraints apply alongside schema
-    const missingCount: Combined = [{ id: "a" }];
+    assertType<Combined>([{ id: "a" }]);
     const api = createClient<paths>();
     const result = api("/events", { method: "GET" });
     expectTypeOf<Awaited<typeof result>["body"]>().toEqualTypeOf<Response["body"]>();
@@ -201,7 +200,6 @@ describe("OpenAPI version support", () => {
     });
     // @ts-expect-error referenced text media type requires a string
     void api("/plain", { method: "POST", body: 1 });
-    void missingCount;
   });
 
   it("preserves optional discriminator properties on defaultMapping branches", () => {
@@ -212,11 +210,10 @@ describe("OpenAPI version support", () => {
     expectTypeOf<{ kind: "new-value"; reason: string }>().toMatchTypeOf<Event>();
     expectTypeOf<Extract<Event, { value: number }>["kind"]>().toEqualTypeOf<"known">();
     // @ts-expect-error a mapped variant still needs its discriminator
-    const missingDiscriminator: Event = { value: 1 };
+    assertType<Event>({ value: 1 });
     // @ts-expect-error the fallback still requires its own properties
-    const missingReason: Event = { kind: "unknown" };
+    assertType<Event>({ kind: "unknown" });
     expectTypeOf<{ reason: string }>().toMatchTypeOf<components["schemas"]["NamedFallback"]>();
-    void [missingDiscriminator, missingReason];
   });
 
   it("resolves 3.2 media and discriminator references between files", () => {
@@ -235,13 +232,11 @@ describe("OpenAPI version support", () => {
     expectTypeOf<{ reason: string }>().toMatchTypeOf<NamedEvent>();
     expectTypeOf<Extract<NamedEvent, { value: number }>["kind"]>().toEqualTypeOf<"known">();
     // @ts-expect-error root component names cannot override an external schema's named mapping
-    const wrongDocument: NamedEvent = 1;
-    void wrongDocument;
+    assertType<NamedEvent>(1);
     const api = createClient<ExternalPaths>();
     const result = api("/external", { method: "x-CUSTOM" });
     expectTypeOf<Json<typeof result>>().toEqualTypeOf<Event>();
     // @ts-expect-error a mapped branch cannot omit the discriminator
-    const invalid: Event = { value: 1 };
-    void invalid;
+    assertType<Event>({ value: 1 });
   });
 });

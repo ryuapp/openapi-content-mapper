@@ -2,7 +2,7 @@ import type {
   components as ChannelComponents,
   paths as ChannelPaths,
 } from "../snapshots/types/channel-envelope.yaml.snap.ts";
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components, paths } from "../snapshots/types/discriminator-inheritance.yaml.snap.ts";
 import type { paths as ExternalPaths } from "../snapshots/types/discriminator-external-inheritance.yaml.snap.ts";
 
@@ -13,19 +13,17 @@ test("allOf children inherit explicit discriminator mappings", () => {
   expectTypeOf<Schemas["Cat"]["kind"]>().toEqualTypeOf<"cat" | "feline">();
   expectTypeOf<{ id: string; kind: "cat"; meows: boolean }>().toMatchTypeOf<Schemas["Cat"]>();
   // @ts-expect-error a child cannot use an unrelated discriminator
-  const invalid: Schemas["Cat"] = { id: "cat", kind: "Dog", meows: true };
-  void invalid;
+  assertType<Schemas["Cat"]>({ id: "cat", kind: "Dog", meows: true });
 });
 
 test("unmapped children infer their discriminator from their schema name", () => {
   expectTypeOf<Schemas["Dog"]["kind"]>().toEqualTypeOf<"Dog">();
   // @ts-expect-error adding the discriminator retains required base fields
-  const missing: Schemas["Dog"] = { kind: "Dog", barks: true };
+  assertType<Schemas["Dog"]>({ kind: "Dog", barks: true });
   // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- This assertion supplies a compile-time test value; the test is never executed.
   const dog = {} as Schemas["Dog"];
   // @ts-expect-error inherited readonly properties remain readonly
   dog.id = "changed";
-  void missing;
 });
 
 test("multi-level children replace the parent discriminator without becoming never", () => {
@@ -34,8 +32,7 @@ test("multi-level children replace the parent discriminator without becoming nev
     Schemas["Kitten"]
   >();
   // @ts-expect-error grandchild fields remain required
-  const missing: Schemas["Kitten"] = { id: "cat", kind: "kitten", meows: true };
-  void missing;
+  assertType<Schemas["Kitten"]>({ id: "cat", kind: "kitten", meows: true });
 });
 
 test("inline allOf discriminators retain fields and narrow the child", () => {
@@ -54,8 +51,7 @@ test("allOf parent required lists compose with inherited discriminators", () => 
   expectTypeOf<Schemas["RequiredDerived"]["label"]>().toEqualTypeOf<string>();
   expectTypeOf<Schemas["RequiredDerived"]["note"]>().toEqualTypeOf<string | undefined>();
   // @ts-expect-error the outer required list still applies to the base
-  const missing: Schemas["RequiredDerived"] = { type: "RequiredDerived" };
-  void missing;
+  assertType<Schemas["RequiredDerived"]>({ type: "RequiredDerived" });
 });
 
 test("inherited tags narrow path responses and request bodies", () => {
@@ -87,8 +83,7 @@ test("inheritance and discriminator mappings cross registered documents", () => 
   }>();
   expectTypeOf<{ id: number; kind: "external"; name: string }>().toMatchTypeOf<Special>();
   // @ts-expect-error inherited discriminator fields remain required across files
-  const missing: Child = { id: 1, count: 2 };
-  void missing;
+  assertType<Child>({ id: 1, count: 2 });
 });
 
 test("delivery wrappers preserve the channel tag and its associated fields", () => {

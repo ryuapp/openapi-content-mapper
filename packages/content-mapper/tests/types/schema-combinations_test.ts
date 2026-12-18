@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components } from "../snapshots/types/schema-combinations.yaml.snap.ts";
 
 type Schemas = components["schemas"];
@@ -31,12 +31,11 @@ test("schema combinations retain explicit unions, literals and dictionaries", ()
 
 test("schema combinations reject values outside their declared constraints", () => {
   // @ts-expect-error empty enums have no permitted values
-  const empty: Schemas["EmptyEnum"] = "value";
+  assertType<Schemas["EmptyEnum"]>("value");
   // @ts-expect-error empty array constants cannot contain items
-  const array: Schemas["EmptyArrayConst"] = [1];
+  assertType<Schemas["EmptyArrayConst"]>([1]);
   // @ts-expect-error closed dictionaries retain their required property
-  const closed: Schemas["ClosedDictionary"] = {};
+  assertType<Schemas["ClosedDictionary"]>({});
   // @ts-expect-error mixed dictionaries permit only strings and numbers
-  const mixed: Schemas["MixedDictionary"] = { invalid: true };
-  void [empty, array, closed, mixed];
+  assertType<Schemas["MixedDictionary"]>({ invalid: true });
 });

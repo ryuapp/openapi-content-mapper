@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, it } from "vite-plus/test";
+import { assertType, describe, expectTypeOf, it } from "vite-plus/test";
 import type { paths, components } from "../snapshots/types/discriminator-sharing.yaml.snap.ts";
 
 type Schemas = components["schemas"];
@@ -43,13 +43,12 @@ describe("shared discriminator target types", () => {
     type Content = paths["/content"]["get"]["responses"][200]["content"]["application/json"];
 
     expectTypeOf<Extract<Content, readonly unknown[]>>().toEqualTypeOf<string[]>();
-    const directory: Content = ["one", "two"];
-    const file: Content = { name: "file", kind: "file" };
+    assertType<Content>(["one", "two"]);
+    assertType<Content>({ name: "file", kind: "file" });
     // @ts-expect-error array elements retain their original type
-    const invalid: Content = [1];
+    assertType<Content>([1]);
     // @ts-expect-error the object branch still needs its discriminator
-    const untagged: Content = { name: "file" };
-    void [directory, file, invalid, untagged];
+    assertType<Content>({ name: "file" });
   });
 
   it("retains null in a referenced nullable object", () => {
@@ -59,18 +58,16 @@ describe("shared discriminator target types", () => {
     expectTypeOf<{ value: number; kind: "nullable" } | null>().toMatchTypeOf<Optional>();
     expectTypeOf<NonNullable<Schemas["NullableRecord"]>>().toEqualTypeOf<{ value: number }>();
     // @ts-expect-error non-null objects still need their discriminator
-    const untagged: Optional = { value: 1 };
-    void untagged;
+    assertType<Optional>({ value: 1 });
   });
 
   it("retains primitive enum branches and their original values", () => {
     type Value = paths["/scalar"]["get"]["responses"][200]["content"]["application/json"];
 
     expectTypeOf<Extract<Value, string>>().toEqualTypeOf<"first" | "second">();
-    const text: Value = "first";
-    const object: Value = { kind: "file", name: "file" };
+    assertType<Value>("first");
+    assertType<Value>({ kind: "file", name: "file" });
     // @ts-expect-error primitive branches keep their enum restrictions
-    const invalid: Value = "third";
-    void [text, object, invalid];
+    assertType<Value>("third");
   });
 });

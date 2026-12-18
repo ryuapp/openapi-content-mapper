@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components } from "../snapshots/types/component-recursion.yaml.snap.ts";
 
 type Schemas = components["schemas"];
@@ -15,10 +15,9 @@ test("mutually recursive components retain their structural types", () => {
   expectTypeOf<Root>().toExtend<Schemas["Root"]>();
   expectTypeOf<Schemas["Branch"]>().toExtend<Branch>();
   expectTypeOf<Branch>().toExtend<Schemas["Branch"]>();
-  const nested: Schemas["Root"] = [{ children: ["leaf", [{ self: {} }]] }];
+  assertType<Schemas["Root"]>([{ children: ["leaf", [{ self: {} }]] }]);
   // @ts-expect-error recursive leaves must retain their schema type
-  const invalid: Schemas["Root"] = [{ children: [123] }];
-  void [nested, invalid];
+  assertType<Schemas["Root"]>([{ children: [123] }]);
 });
 
 test("ancestor changes and derived array schemas retain their references", () => {

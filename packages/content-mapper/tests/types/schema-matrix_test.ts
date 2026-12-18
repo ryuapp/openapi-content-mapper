@@ -1,4 +1,4 @@
-import { expectTypeOf, test } from "vite-plus/test";
+import { assertType, expectTypeOf, test } from "vite-plus/test";
 import type { components } from "../snapshots/types/schema-matrix.yaml.snap.ts";
 
 type Schemas = components["schemas"];
@@ -172,8 +172,7 @@ test("matrix objects preserve optional, required and readonly properties", () =>
   // @ts-expect-error readonly properties cannot be assigned
   record.id = "changed";
   // @ts-expect-error required properties survive references
-  const missing: Schemas["allOf_RequiredReference"] = {};
+  assertType<Schemas["allOf_RequiredReference"]>({});
   // @ts-expect-error tuple item types and lengths stay fixed
-  const tuple: Schemas["Tuple"] = [1, "wrong"];
-  void [record, missing, tuple];
+  assertType<Schemas["Tuple"]>([1, "wrong"]);
 });

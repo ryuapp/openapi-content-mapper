@@ -3,8 +3,15 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { isObject, sourceJson, SourceError } from "./types.ts";
-import type { ExternalDocument, JsonObject, JsonValue, Project, SourceDocument } from "./types.ts";
+import { isObject, sourceJson } from "./types.ts";
+import type {
+  ExternalDocument,
+  JsonObject,
+  JsonValue,
+  Project,
+  SourceDocument,
+  SourceError,
+} from "./types.ts";
 import { dynamicNameKey, dynamicScopeKey, specializeDynamic } from "./dynamic.ts";
 
 interface ProjectOptions {
@@ -375,8 +382,8 @@ export function bundle(
     } catch (error) {
       // Keep the innermost source when a chain of references fails. Parse
       // errors already carry a more precise file and line from the parser.
-      if (error instanceof Error && !(error as SourceError).sourceFile) {
-        const annotated = error as SourceError;
+      if (error instanceof Error && !("sourceFile" in error && error.sourceFile)) {
+        const annotated: SourceError = error;
         annotated.sourceFile = path;
         annotated.reference = ref;
         annotated.message = `In ${path}, reference ${JSON.stringify(ref)}: ${error.message}`;
@@ -411,7 +418,7 @@ export function bundle(
         } catch (error) {
           // An unused document's syntax error must not break unrelated input.
           // A direct reference to that file will still report the parse error.
-          if (!(error instanceof Error) || !(error as SourceError).sourceFile) {
+          if (!(error instanceof Error && "sourceFile" in error && error.sourceFile)) {
             throw error;
           }
         }

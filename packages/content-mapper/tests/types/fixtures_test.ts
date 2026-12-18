@@ -1,4 +1,4 @@
-import { describe, expectTypeOf, it } from "vite-plus/test";
+import { assertType, describe, expectTypeOf, it } from "vite-plus/test";
 import { createClient } from "@openapi-content-mapper/fetch";
 import type { paths } from "../snapshots/types/pets.yaml.snap.ts";
 import type {
@@ -132,18 +132,16 @@ describe("generated OpenAPI fixture types", () => {
       Schemas["allOf_Nested_allOf"]
     >();
     // @ts-expect-error marker is required independently of the union
-    const missingMarker: Schemas["allOf_Nested_anyOf"] = { a: "a" };
+    assertType<Schemas["allOf_Nested_anyOf"]>({ a: "a" });
     // @ts-expect-error a is required by the inner allOf
-    const missingInner: Schemas["allOf_Nested_allOf"] = { b: 1, marker: true };
-    void [missingMarker, missingInner];
+    assertType<Schemas["allOf_Nested_allOf"]>({ b: 1, marker: true });
   });
   it("keeps allOf object properties when the parent declares type object", () => {
     type Record = CompositionCases["schemas"]["ObjectAllOf"];
 
     expectTypeOf<{ id: string; name: string }>().toMatchTypeOf<Record>();
     // @ts-expect-error both allOf branches require their properties
-    const incomplete: Record = { id: "a" };
-    void incomplete;
+    assertType<Record>({ id: "a" });
   });
   it("does not add an empty object branch to object anyOf", () => {
     type Record = CompositionCases["schemas"]["ObjectAnyOf"];
@@ -151,8 +149,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{ id: string }>().toMatchTypeOf<Record>();
     expectTypeOf<{ name: string }>().toMatchTypeOf<Record>();
     // @ts-expect-error at least one branch must be satisfied
-    const empty: Record = {};
-    void empty;
+    assertType<Record>({});
   });
   it("keeps oneOf object properties when the parent declares type object", () => {
     type Record = CompositionCases["schemas"]["ObjectOneOf"];
@@ -160,8 +157,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{ id: string }>().toMatchTypeOf<Record>();
     expectTypeOf<{ name: string }>().toMatchTypeOf<Record>();
     // @ts-expect-error at least one branch must be satisfied
-    const empty: Record = {};
-    void empty;
+    assertType<Record>({});
   });
   it("ignores empty object keyword maps when composing objects", () => {
     type Schemas = CompositionCases["schemas"];
@@ -179,10 +175,9 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{ id: string; enabled: boolean }>().toMatchTypeOf<Schemas["PropertiesAllOf"]>();
     expectTypeOf<{ id: string; other: string }>().toMatchTypeOf<Schemas["DictionaryAllOf"]>();
     // @ts-expect-error the parent still requires enabled
-    const missing: Schemas["PropertiesAllOf"] = { id: "a" };
+    assertType<Schemas["PropertiesAllOf"]>({ id: "a" });
     // @ts-expect-error additional properties must still be strings
-    const badValue: Schemas["DictionaryAllOf"] = { id: "a", other: 1 };
-    void [missing, badValue];
+    assertType<Schemas["DictionaryAllOf"]>({ id: "a", other: 1 });
   });
   it("allows referenced properties alongside a type object sibling", () => {
     type Schemas = CompositionCases["schemas"];
@@ -191,8 +186,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{ id: string }>().toMatchTypeOf<Schemas["EmptyPropertiesReference"]>();
     expectTypeOf<{ id: string }>().toMatchTypeOf<components["schemas"]["RequiredTypedReference"]>();
     // @ts-expect-error required siblings still strengthen the referenced object
-    const missing: components["schemas"]["RequiredTypedReference"] = {};
-    void missing;
+    assertType<components["schemas"]["RequiredTypedReference"]>({});
   });
   it("narrows referenced unions to objects without allowing arrays or primitives", () => {
     type Optional = components["schemas"]["TypedObjectUnion"];
@@ -203,14 +197,13 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{}>().toMatchTypeOf<Optional>();
     expectTypeOf<{ id: string }>().toMatchTypeOf<Required>();
     // @ts-expect-error arrays are not JSON Schema objects
-    const array: Optional = ["a"];
+    assertType<Optional>(["a"]);
     // @ts-expect-error strings are removed by type object
-    const string: Optional = "a";
+    assertType<Optional>("a");
     // @ts-expect-error null is removed by type object
-    const nullValue: Optional = null;
+    assertType<Optional>(null);
     // @ts-expect-error required applies to the surviving object branch
-    const missing: Required = {};
-    void [array, string, nullValue, missing];
+    assertType<Required>({});
   });
   it("composes nullable object type arrays without the empty object fallback", () => {
     type Schemas = CompositionCases["schemas"];
@@ -219,10 +212,9 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Schemas["NullableObjectAnyOf"]>().toMatchTypeOf<{ id: string } | null>();
     expectTypeOf<{ id: string } | null>().toMatchTypeOf<Schemas["NullableObjectAnyOf"]>();
     // @ts-expect-error allOf still requires the object branch
-    const allOfNull: Schemas["NullableObjectAllOf"] = null;
+    assertType<Schemas["NullableObjectAllOf"]>(null);
     // @ts-expect-error an empty object satisfies none of the anyOf alternatives
-    const anyOfEmpty: Schemas["NullableObjectAnyOf"] = {};
-    void [allOfNull, anyOfEmpty];
+    assertType<Schemas["NullableObjectAnyOf"]>({});
   });
   it("applies untyped object constraints to the object alternatives", () => {
     type Choice = CompositionCases["schemas"]["TypelessObjectChoice"];
@@ -236,10 +228,9 @@ describe("generated OpenAPI fixture types", () => {
 
     expectTypeOf<{ id: string }>().toMatchTypeOf<Record>();
     // @ts-expect-error the referenced oneOf requires an object
-    const nullValue: Record = null;
+    assertType<Record>(null);
     // @ts-expect-error id is required by the referenced variant
-    const missing: Record = {};
-    void [nullValue, missing];
+    assertType<Record>({});
   });
   it("preserves required fields when a discriminator target is itself a union", () => {
     type Event = DiscriminatorUnions["schemas"]["Event"];
@@ -250,10 +241,9 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{ kind: "expanded"; code: number }>().toMatchTypeOf<Event>();
     expectTypeOf<{ kind: "empty"; reason: string }>().toMatchTypeOf<Event>();
     // @ts-expect-error at least one detail variant's required field is needed
-    const missing: Event = { kind: "detail" };
+    assertType<Event>({ kind: "detail" });
     // @ts-expect-error the code variant requires a number
-    const invalid: Event = { kind: "expanded", code: "wrong" };
-    void [missing, invalid];
+    assertType<Event>({ kind: "expanded", code: "wrong" });
   });
   it("replaces existing discriminator fields without dropping union payloads", () => {
     type Event = DiscriminatorUnions["schemas"]["MappedLegacy"];
@@ -262,10 +252,9 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{ kind: "message"; id: string; text: string }>().toMatchTypeOf<Event>();
     expectTypeOf<{ kind: "message"; id: number; code: number }>().toMatchTypeOf<Event>();
     // @ts-expect-error the original literal is replaced by the mapping
-    const legacy: Event = { kind: "legacy-text", id: "a", text: "hello" };
+    assertType<Event>({ kind: "legacy-text", id: "a", text: "hello" });
     // @ts-expect-error fields from different branches cannot be mixed
-    const mixed: Event = { kind: "message", id: "a", code: 1 };
-    void [legacy, mixed];
+    assertType<Event>({ kind: "message", id: "a", code: 1 });
   });
   it("preserves readonly fields through mapped discriminator unions", () => {
     type Event = DiscriminatorUnions["schemas"]["MappedLegacy"];
@@ -281,10 +270,9 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<{ kind: "stamped"; timestamp: number; text: string }>().toMatchTypeOf<Event>();
     expectTypeOf<{ kind: "stamped"; timestamp: number; code: number }>().toMatchTypeOf<Event>();
     // @ts-expect-error the allOf timestamp is required
-    const missingStamp: Event = { kind: "stamped", text: "hello" };
+    assertType<Event>({ kind: "stamped", text: "hello" });
     // @ts-expect-error one union branch's payload is required
-    const missingPayload: Event = { kind: "stamped", timestamp: 1 };
-    void [missingStamp, missingPayload];
+    assertType<Event>({ kind: "stamped", timestamp: 1 });
   });
   it("types inherited and local parameters in all four locations", () => {
     type Params = ParameterPaths["/search/{id}"]["get"]["parameters"];
@@ -571,8 +559,7 @@ describe("generated OpenAPI fixture types", () => {
       pathSerializer(path, params) {
         expectTypeOf(params.ids).toEqualTypeOf<string[]>();
         expectTypeOf(params.filter.state).toEqualTypeOf<string>();
-        // @ts-expect-error no undeclared path parameter is available
-        void params.missing;
+        expectTypeOf(params).not.toHaveProperty("missing");
         return path;
       },
       querySerializer(query) {
@@ -716,10 +703,9 @@ describe("generated OpenAPI fixture types", () => {
     >();
     expectTypeOf<components["schemas"]["CombinedPrimitives"]>().toBeNever();
     expectTypeOf<components["schemas"]["CombinedAllOf"]>().toBeNever();
-    const combined: components["schemas"]["CombinedObjects"] = { a: 1, marker: "yes" };
+    assertType<components["schemas"]["CombinedObjects"]>({ a: 1, marker: "yes" });
     // @ts-expect-error object composition requires the oneOf branch
-    const incomplete: components["schemas"]["CombinedObjects"] = { a: 1 };
-    void [combined, incomplete];
+    assertType<components["schemas"]["CombinedObjects"]>({ a: 1 });
     expectTypeOf<components["schemas"]["NestedEnum"]>().toEqualTypeOf<["cat", 1] | ["dog", 2]>();
     expectTypeOf<components["schemas"]["MultilineEnum"]>().toEqualTypeOf<
       "red" | "blue" | "green"
@@ -746,61 +732,45 @@ describe("generated OpenAPI fixture types", () => {
 
     expectTypeOf<Augmented["id"]>().toEqualTypeOf<number>();
     expectTypeOf<Augmented["active"]>().toEqualTypeOf<boolean>();
-    const augmented: Augmented = { id: 1, active: true };
+    assertType<Augmented>({ id: 1, active: true });
     // @ts-expect-error the sibling property is required
-    const missingActive: Augmented = { id: 1 };
-    void [augmented, missingActive];
+    assertType<Augmented>({ id: 1 });
 
     type Tags =
       ExternalPaths["/restricted-tags"]["get"]["responses"][200]["content"]["application/json"];
 
-    const tags: Tags = ["red"];
+    assertType<Tags>(["red"]);
     // @ts-expect-error sibling items restrict the external array schema
-    const invalidTags: Tags = ["green"];
+    assertType<Tags>(["green"]);
 
     type NullableTags =
       ExternalPaths["/nullable-tags"]["get"]["responses"][200]["content"]["application/json"];
 
-    const nullableTags: NullableTags = null;
-    const validNullableTags: NullableTags = ["blue"];
+    assertType<NullableTags>(null);
+    assertType<NullableTags>(["blue"]);
     // @ts-expect-error the array branch still excludes green
-    const invalidNullableTags: NullableTags = ["green"];
+    assertType<NullableTags>(["green"]);
 
     type ComposedTags =
       ExternalPaths["/composed-tags"]["get"]["responses"][200]["content"]["application/json"];
 
-    const composedTags: ComposedTags = null;
-    const validComposedTags: ComposedTags = ["red"];
+    assertType<ComposedTags>(null);
+    assertType<ComposedTags>(["red"]);
     // @ts-expect-error the composed array branch excludes green
-    const invalidComposedTags: ComposedTags = ["green"];
+    assertType<ComposedTags>(["green"]);
 
     type ArrayOrObject =
       ExternalPaths["/array-or-object"]["get"]["responses"][200]["content"]["application/json"];
 
-    const object: ArrayOrObject = { id: "1" };
-    const array: ArrayOrObject = ["red"];
-    const empty: ArrayOrObject = null;
+    assertType<ArrayOrObject>({ id: "1" });
+    assertType<ArrayOrObject>(["red"]);
+    assertType<ArrayOrObject>(null);
     // @ts-expect-error the object branch requires id
-    const noId: ArrayOrObject = {};
+    assertType<ArrayOrObject>({});
     // @ts-expect-error the array branch excludes green
-    const badArray: ArrayOrObject = ["green"];
+    assertType<ArrayOrObject>(["green"]);
     const response = createClient<ExternalPaths>()("/array-or-object", { method: "GET" });
     expectTypeOf<Json<typeof response>>().toEqualTypeOf<ArrayOrObject>();
-    void [
-      tags,
-      invalidTags,
-      nullableTags,
-      validNullableTags,
-      invalidNullableTags,
-      composedTags,
-      validComposedTags,
-      invalidComposedTags,
-      object,
-      array,
-      empty,
-      noId,
-      badArray,
-    ];
     expectTypeOf<keyof ExternalPaths>().toEqualTypeOf<
       | "/categories"
       | "/animal"
@@ -834,10 +804,9 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<A["id"]>().toEqualTypeOf<string>();
     expectTypeOf<B["count"]>().toEqualTypeOf<number>();
     expectTypeOf<B["next"]>().toEqualTypeOf<A | undefined>();
-    const graph: A = { id: "a", next: { count: 1, next: { id: "again" } } };
+    assertType<A>({ id: "a", next: { count: 1, next: { id: "again" } } });
     // @ts-expect-error the second document requires a numeric count
-    const invalid: A = { id: "a", next: { count: "one" } };
-    void [graph, invalid];
+    assertType<A>({ id: "a", next: { count: "one" } });
   });
   it("narrows oneOf variants by discriminator mappings", () => {
     type Animal = components["schemas"]["Animal"];
@@ -845,10 +814,9 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Animal["kind"]>().toEqualTypeOf<"feline" | "puppy" | "canine">();
     expectTypeOf<Extract<Animal, { kind: "feline" }>["lives"]>().toEqualTypeOf<number>();
     expectTypeOf<Extract<Animal, { kind: "puppy" }>["barks"]>().toEqualTypeOf<boolean>();
-    const dog: Animal = { kind: "canine", barks: true };
+    assertType<Animal>({ kind: "canine", barks: true });
     // @ts-expect-error feline values require cat properties
-    const bad: Animal = { kind: "feline", barks: true };
-    void [dog, bad];
+    assertType<Animal>({ kind: "feline", barks: true });
   });
   it("narrows discriminator variants referenced by anchors", () => {
     type Animal = components["schemas"]["AnchoredAnimal"];
@@ -857,8 +825,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Extract<Animal, { kind: "feline" }>["lives"]>().toEqualTypeOf<number>();
     expectTypeOf<Extract<Animal, { kind: "canine" }>["barks"]>().toEqualTypeOf<boolean>();
     // @ts-expect-error the feline variant requires cat properties
-    const invalid: Animal = { kind: "feline", barks: true };
-    void invalid;
+    assertType<Animal>({ kind: "feline", barks: true });
   });
   it("narrows anyOf variants using implicit discriminator names", () => {
     type Animal = components["schemas"]["AnimalAny"];
@@ -867,8 +834,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Extract<Animal, { kind: "Cat" }>["lives"]>().toEqualTypeOf<number>();
     expectTypeOf<Extract<Animal, { kind: "Dog" }>["barks"]>().toEqualTypeOf<boolean>();
     // @ts-expect-error Cat variants do not accept Dog properties
-    const wrong: Animal = { kind: "Cat", barks: true };
-    void wrong;
+    assertType<Animal>({ kind: "Cat", barks: true });
   });
   it("matches equivalent encoded discriminator pointers", () => {
     type Encoded = components["schemas"]["EncodedAnimal"];
@@ -963,20 +929,18 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Combined["label"]>().toEqualTypeOf<string | undefined>();
     expectTypeOf<Combined["local"]>().toEqualTypeOf<boolean>();
     expectTypeOf<Combined["own"]>().toEqualTypeOf<number>();
-    const valid: Combined = { id: "id", local: true, own: 1 };
+    assertType<Combined>({ id: "id", local: true, own: 1 });
     // @ts-expect-error the referenced id is required by the parent
-    const missing: Combined = { local: true, own: 1 };
-    void [valid, missing];
+    assertType<Combined>({ local: true, own: 1 });
   });
   it("applies required keys through nested allOf references", () => {
     type Nested = components["schemas"]["NestedRequired"];
 
     expectTypeOf<Nested["id"]>().toEqualTypeOf<string>();
     expectTypeOf<Nested["label"]>().toEqualTypeOf<string | undefined>();
-    const valid: Nested = { id: "1" };
+    assertType<Nested>({ id: "1" });
     // @ts-expect-error id is required even through the intermediate reference
-    const invalid: Nested = {};
-    void [valid, invalid];
+    assertType<Nested>({});
   });
   it("applies required alongside a schema reference", () => {
     type Referenced = components["schemas"]["RequiredReference"];
@@ -985,8 +949,7 @@ describe("generated OpenAPI fixture types", () => {
     expectTypeOf<Referenced["label"]>().toEqualTypeOf<string | undefined>();
     expectTypeOf<Referenced["extra"]>().toEqualTypeOf<boolean>();
     // @ts-expect-error id is required by the reference sibling
-    const missing: Referenced = {};
-    void missing;
+    assertType<Referenced>({});
   });
   it("keeps definitions beside schema references out of payload types", () => {
     type Reference = components["schemas"]["ReferenceWithDefs"];
@@ -995,99 +958,70 @@ describe("generated OpenAPI fixture types", () => {
 
     expectTypeOf<Extract<keyof Reference, "$defs">>().toBeNever();
     expectTypeOf<Extract<keyof RequiredReference, "$defs">>().toBeNever();
-    const reference: Reference = {};
-    const required: RequiredReference = { id: "a" };
+    assertType<Reference>({});
+    assertType<RequiredReference>({ id: "a" });
     expectTypeOf<RequiredReference["id"]>().toEqualTypeOf<string>();
     // @ts-expect-error the referenced id is required
-    const missing: RequiredReference = {};
-    void [reference, required, missing];
+    assertType<RequiredReference>({});
   });
   it("applies array constraints beside references to array schemas", () => {
     type Restricted = components["schemas"]["RestrictedList"];
 
     type Tuple = components["schemas"]["RestrictedTuple"];
 
-    const allowed: Restricted = ["red", "blue"];
+    assertType<Restricted>(["red", "blue"]);
     // @ts-expect-error the sibling items schema excludes green
-    const rejected: Restricted = ["green"];
-    const tuple: Tuple = ["red"];
+    assertType<Restricted>(["green"]);
+    assertType<Tuple>(["red"]);
     // @ts-expect-error the first tuple item is restricted to red
-    const badTuple: Tuple = ["blue"];
+    assertType<Tuple>(["blue"]);
 
     type Nullable = components["schemas"]["RestrictedNullableList"];
 
     type Mixed = components["schemas"]["RestrictedStringOrList"];
 
-    const nullable: Nullable = null;
-    const nullableArray: Nullable = ["red"];
-    const mixed: Mixed = "other";
-    const mixedArray: Mixed = ["blue"];
+    assertType<Nullable>(null);
+    assertType<Nullable>(["red"]);
+    assertType<Mixed>("other");
+    assertType<Mixed>(["blue"]);
     // @ts-expect-error the array branch is still restricted
-    const invalidNullable: Nullable = ["green"];
+    assertType<Nullable>(["green"]);
     // @ts-expect-error the array branch is still restricted
-    const invalidMixed: Mixed = ["green"];
+    assertType<Mixed>(["green"]);
 
     type Composed = components["schemas"]["RestrictedComposedList"];
 
     type WithChoice = components["schemas"]["RestrictedArrayWithChoice"];
 
-    const composedNull: Composed = null;
-    const composedString: Composed = "other";
-    const composedArray: Composed = ["red"];
-    const choiceBoolean: WithChoice = true;
-    const choiceArray: WithChoice = ["blue"];
+    assertType<Composed>(null);
+    assertType<Composed>("other");
+    assertType<Composed>(["red"]);
+    assertType<WithChoice>(true);
+    assertType<WithChoice>(["blue"]);
     // @ts-expect-error the composed array branch excludes green
-    const badComposed: Composed = ["green"];
+    assertType<Composed>(["green"]);
     // @ts-expect-error array restrictions do not remove the boolean branch
-    const badChoice: WithChoice = ["green"];
+    assertType<WithChoice>(["green"]);
 
     type WithRequired = components["schemas"]["RestrictedComposedWithRequired"];
 
-    const requiredNull: WithRequired = null;
-    const requiredString: WithRequired = "other";
-    const requiredArray: WithRequired = ["red"];
+    assertType<WithRequired>(null);
+    assertType<WithRequired>("other");
+    assertType<WithRequired>(["red"]);
     // @ts-expect-error the array branch still excludes green
-    const requiredInvalidArray: WithRequired = ["green"];
+    assertType<WithRequired>(["green"]);
 
     type ArrayOrObject = components["schemas"]["RequiredArrayOrObject"];
 
-    const objectVariant: ArrayOrObject = { id: "1" };
-    const arrayVariant: ArrayOrObject = ["blue"];
-    const nullVariant: ArrayOrObject = null;
+    assertType<ArrayOrObject>({ id: "1" });
+    assertType<ArrayOrObject>(["blue"]);
+    assertType<ArrayOrObject>(null);
     // @ts-expect-error required applies to the object branch
-    const missingId: ArrayOrObject = {};
+    assertType<ArrayOrObject>({});
     // @ts-expect-error items applies to the array branch
-    const badArray: ArrayOrObject = ["green"];
+    assertType<ArrayOrObject>(["green"]);
     expectTypeOf<components["schemas"]["ObjectWithItems"]>().toEqualTypeOf<
       components["schemas"]["Base"]
     >();
-    void [
-      allowed,
-      rejected,
-      tuple,
-      badTuple,
-      nullable,
-      nullableArray,
-      mixed,
-      mixedArray,
-      invalidNullable,
-      invalidMixed,
-      composedNull,
-      composedString,
-      composedArray,
-      choiceBoolean,
-      choiceArray,
-      badComposed,
-      badChoice,
-      requiredNull,
-      requiredString,
-      requiredArray,
-      requiredInvalidArray,
-      objectVariant,
-      arrayVariant,
-      nullVariant,
-      missingId,
-      badArray,
-    ];
   });
 });
