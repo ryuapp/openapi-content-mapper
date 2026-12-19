@@ -14,7 +14,7 @@
 				"@vitest/coverage-v8": "5.1.2",
 				"dax": "0.50.2",
 				"openapi-fetch": "0.17.0",
-				"tegami": "1.5.1",
+				"tegami": "1.6.0",
 				"typescript": "7.1.2",
 				"vite-plus": "1.11.0",
 			},
@@ -1629,8 +1629,8 @@
 			"integrity": "sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==",
 		},
 
-		"tegami@1.5.1": {
-			"integrity": "sha512-Isq/sny3bAzzPSB3nIsO0e7Kg/xAoznrQffWnbvpD7cCX2YPe3lbO+40gOrjGklNTn5cxekVYUog8pts67PSGQ==",
+		"tegami@1.6.0": {
+			"integrity": "sha512-1KhfxIbNeFTpxl66dbmc63NvnsZxoMuhHqCODRTpP7LADCEkR9GtR30M/DmZsdYBaMwJt43MCNKhc4gI24VtLw==",
 			"dependencies": {
 				"@clack/prompts": "1.9.0",
 				"@rainbowatcher/toml-edit-js": "0.6.5",

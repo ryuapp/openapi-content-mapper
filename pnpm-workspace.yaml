@@ -5,7 +5,7 @@ catalog:
   "@vitest/coverage-v8": 5.1.2
   dax: 0.50.2
   openapi-fetch: 0.17.0
-  tegami: 1.5.1
+  tegami: 1.6.0
   typescript: 7.1.2
   vite-plus: 1.11.0
 runtimeOnFail: ignore
@@ -16,6 +16,7 @@ overrides:
   vite@*: npm:@voidzero-dev/vite-plus-core@8.4.4000
   vitest@*: 5.1.2
 minimumReleaseAgeExclude:
+  - tegami@1.6.0
   - typescript@7.1.2
   - "@typescript/typescript-aix-ppc64@7.1.2"
   - "@typescript/typescript-android-arm64@7.1.2"
