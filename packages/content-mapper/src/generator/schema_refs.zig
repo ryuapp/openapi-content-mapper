@@ -44,14 +44,14 @@ fn referenceSibling(v: NodeId, depth: usize) anyerror!void {
     } else try constraints.writeNonNull(v, depth);
 }
 
-fn arrayReferenceConstraint(v: NodeId, ref: []const u8, depth: usize) anyerror!void {
+fn arrayReferenceConstraint(v: NodeId, ref: NodeId, depth: usize) anyerror!void {
     var array_schema: syntax.ObjectBuilder = .empty;
     try array_schema.put(ctx.arena.allocator(), "type", try tree.addString("array"));
     inline for (.{ "items", "prefixItems", "minItems", "maxItems", "contains", "minContains", "maxContains" }) |key| {
         if (field(v, key)) |value| try array_schema.put(ctx.arena.allocator(), key, value);
     }
     var reference: syntax.ObjectBuilder = .empty;
-    try reference.put(ctx.arena.allocator(), "$ref", try tree.addString(ref));
+    try reference.put(ctx.arena.allocator(), "$ref", ref);
     try write(" & ((");
     try schema.writeBase(try tree.addObject(array_schema), depth + 1);
     try write(") | Exclude<");
@@ -59,19 +59,34 @@ fn arrayReferenceConstraint(v: NodeId, ref: []const u8, depth: usize) anyerror!v
     try write(", unknown[]>)");
 }
 
-pub fn writeReference(v: NodeId, ref: []const u8, depth: usize) anyerror!void {
-    if (ctx.render_mode == .modules and tree.object(v).count() == 1) {
-        const target = try refs.lookupRef(ref);
+pub fn writeProjected(v: NodeId, i: u32) anyerror!void {
+    _ = try refs.resolve(v);
+    const entry = &gen.projections.entries.items[i];
+    const external = gen.external_schemas.items;
+    if (entry.external == null or entry.external.? >= external.len or external[entry.external.?] != entry.id) {
+        entry.external = @intCast(external.len);
+        try gen.external_schemas.append(ctx.arena.allocator(), entry.id);
+    }
+    try write("__externalSchemas[");
+    try writer.projectionKey(i);
+    try write("]");
+}
+
+pub fn writeReference(v: NodeId, ref: NodeId, depth: usize) anyerror!void {
+    const projected = gen.projections.index(ref);
+    const text = if (projected == null) tree.string(ref) else "";
+    if (projected == null and ctx.render_mode == .modules and tree.object(v).count() == 1) {
+        const target = try refs.lookupRef(text);
         if (gen.module_locations.get(target)) |index| {
             const location = gen.module_nodes.items[index];
             if (location.owner != null or (gen.module_exports and gen.module_fragment)) {
                 _ = try refs.resolve(v);
-                try modules.moduleType(location, if (gen.defaults_required) .schemas else .optionalSchemas, ref);
+                try modules.moduleType(location, if (gen.defaults_required) .schemas else .optionalSchemas, text);
                 return;
             }
         }
     }
-    if (tree.object(v).count() == 1 and try writeDirectSchemaReference(ref)) return;
+    if (tree.object(v).count() == 1 and try writeDirectSchemaReference(text)) return;
     // `items` and `prefixItems` constrain array branches even when the
     // sibling omits `type`. Preserve all explicitly declared types of the
     // referenced schema, including non-array branches such as null.
@@ -99,7 +114,7 @@ pub fn writeReference(v: NodeId, ref: []const u8, depth: usize) anyerror!void {
     // using a sibling required list, even when it defines no properties.
     if (field(v, "required")) |required| {
         var reference: syntax.ObjectBuilder = .empty;
-        try reference.put(ctx.arena.allocator(), "$ref", try tree.addString(ref));
+        try reference.put(ctx.arena.allocator(), "$ref", ref);
         var copy: syntax.ObjectBuilder = .empty;
         var entries = tree.object(v).iterator();
         while (entries.next()) |entry| {
@@ -121,40 +136,42 @@ pub fn writeReference(v: NodeId, ref: []const u8, depth: usize) anyerror!void {
         return;
     }
     const prefix = "#/components/schemas/";
-    const pointer = try refs.decodeFragmentAtReference(ref);
+    const pointer = if (projected == null) try refs.decodeFragmentAtReference(text) else "";
     const siblings = inferred_types != null or tree.object(v).containsAnyKeyword(&.{ .type, .properties, .@"enum", .@"const", .additionalProperties, .patternProperties, .allOf, .oneOf, .anyOf }) or
         try objects.forbidsEmptyPropertyName(v);
     if (siblings or generic_array) try write("(");
-    if (byte_string.startsWith(pointer, "#/x-openapi-content-mapper-documents/") or
+    if (projected) |i| {
+        try writeProjected(v, i);
+    } else if (byte_string.startsWith(pointer, "#/x-openapi-content-mapper-documents/") or
         (!byte_string.startsWith(pointer, prefix) and !byte_string.startsWith(pointer, "#/$defs/")) or
         (byte_string.startsWith(pointer, prefix) and containsAny(pointer[prefix.len..], "/")) or
         (byte_string.startsWith(pointer, "#/$defs/") and containsAny(pointer["#/$defs/".len..], "/")))
     {
         _ = try refs.resolve(v);
-        const existing = gen.external_schema_indices.get(ref);
+        const existing = gen.external_schema_indices.get(text);
         // Module export probing can roll back the pending list. Stale
         // indices must not suppress a reference introduced by a later probe.
         if (existing == null or existing.? >= gen.external_schemas.items.len or
-            !byte_string.bytesEqual(gen.external_schemas.items[existing.?], ref))
+            !byte_string.bytesEqual(ctx.string(gen.external_schemas.items[existing.?]) orelse "", text))
         {
-            try gen.external_schema_indices.put(ref, gen.external_schemas.items.len);
+            try gen.external_schema_indices.put(text, gen.external_schemas.items.len);
             try gen.external_schemas.append(ctx.arena.allocator(), ref);
         }
         try write("__externalSchemas[");
-        try writer.quoted(ref);
+        try writer.quoted(text);
         try write("]");
     } else if (byte_string.startsWith(pointer, "#/$defs/") and !containsAny(pointer["#/$defs/".len..], "/")) {
         _ = try refs.resolve(v);
         try write("$defs[");
         const name = try json_pointer.decodeToken(ctx.arena.allocator(), pointer["#/$defs/".len..]);
-        try writer.recordReferenceToken(ref, name);
+        try writer.recordReferenceToken(text, name);
         try writer.referenceName(name);
         try write("]");
     } else {
         _ = try refs.resolve(v);
         try write("components[\"schemas\"][");
         const name = try json_pointer.decodeToken(ctx.arena.allocator(), pointer[prefix.len..]);
-        try writer.recordReferenceToken(ref, name);
+        try writer.recordReferenceToken(text, name);
         try writer.referenceName(name);
         try write("]");
     }

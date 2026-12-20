@@ -7,7 +7,7 @@ const Allocator = std.mem.Allocator;
 
 pub const Mode = enum(u2) { input, output, multipart };
 pub const prefix = "#/x-openapi-content-mapper-projections/";
-const Entry = struct { source: NodeId, mode: Mode, defaults: bool, ref: []const u8, value: ?NodeId = null };
+const Entry = struct { source: NodeId, mode: Mode, defaults: bool, id: NodeId, external: ?u32 = null, value: ?NodeId = null };
 
 // Node IDs are dense. Two bits per mode/default pair avoid hashing every
 // visited schema while keeping unknown, false and true distinct.
@@ -93,6 +93,7 @@ pub const Projection = struct {
     patched: *const fn (NodeId) NodeId,
     needed_cache: NeededCache,
     references: hashes.IntMap(u64, NodeId),
+    wrapper: syntax.ObjectBuilder = .empty,
     blobs: hashes.IntMap(NodeId, void),
     needed_walk: Walk,
     excluded_walk: Walk,
@@ -181,11 +182,10 @@ pub const Projection = struct {
         if (!try self.needed(value, mode, defaults)) return value;
         const cache_key = key(value, mode, defaults);
         if (self.references.get(cache_key)) |reference| return reference;
-        const ref = try self.allocator.print("{s}{d}", .{ prefix, self.entries.items.len });
-        var object: syntax.ObjectBuilder = .empty;
-        try object.put(self.allocator, "$ref", try self.tree.addString(ref));
-        const reference = try self.tree.addObject(object);
-        try self.entries.append(self.allocator, .{ .source = value, .mode = mode, .defaults = defaults, .ref = ref });
+        const id = try self.tree.addInteger(@intCast(self.entries.items.len));
+        try self.wrapper.put(self.allocator, "$ref", id);
+        const reference = try self.tree.addObject(self.wrapper);
+        try self.entries.append(self.allocator, .{ .source = value, .mode = mode, .defaults = defaults, .id = id });
         try self.references.put(cache_key, reference);
         return reference;
     }
@@ -193,20 +193,14 @@ pub const Projection = struct {
         // Drain before rendering: reference walks then see a stable node table,
         // and long chains of annotated references do not recurse on the stack.
         while (self.prepared < self.entries.items.len) : (self.prepared += 1) {
-            _ = try self.resolve(self.entries.items[self.prepared].ref);
+            _ = try self.resolve(self.prepared);
         }
     }
-    fn index(ref: []const u8) ?usize {
-        if (!byte_string.startsWith(ref, prefix)) return null;
-        return std.fmt.parseInt(usize, ref[prefix.len..], 10) catch null;
-    }
-    pub fn referenceDefaults(self: *const Projection, ref: []const u8) ?bool {
-        const i = index(ref) orelse return null;
-        return if (i < self.entries.items.len) self.entries.items[i].defaults else null;
-    }
-    pub fn referenceSource(self: *const Projection, ref: []const u8) ?NodeId {
-        const i = index(ref) orelse return null;
-        return if (i < self.entries.items.len) self.entries.items[i].source else null;
+    pub fn index(self: *const Projection, id: NodeId) ?u32 {
+        if (self.tree.kind(id) != .integer) return null;
+        const i = std.math.cast(u32, self.tree.integer(id)) orelse return null;
+        if (i >= self.entries.items.len or self.entries.items[i].id != id) return null;
+        return i;
     }
     fn excluded(self: *Projection, raw: NodeId, mode: Mode) anyerror!bool {
         if (self.excludedFlag(raw, mode)) return true;
@@ -227,9 +221,7 @@ pub const Projection = struct {
         for (self.tree.array(value).items) |item| try children.append(self.allocator, try self.project(item, entry.mode, entry.defaults));
         return self.tree.addArrayItems(children.items);
     }
-    pub fn resolve(self: *Projection, ref: []const u8) anyerror!?NodeId {
-        const i = index(ref) orelse return null;
-        if (i >= self.entries.items.len) return error.Invalid;
+    pub fn resolve(self: *Projection, i: usize) anyerror!NodeId {
         const entry = self.entries.items[i];
         if (entry.value) |value| return value;
         const value = self.patched(entry.source);
@@ -283,6 +275,43 @@ pub const Projection = struct {
         return result;
     }
 };
+
+test "only generated reference nodes can select a projection by index" {
+    const Callbacks = struct {
+        fn lookup(_: []const u8) anyerror!NodeId {
+            return error.Invalid;
+        }
+        fn patched(id: NodeId) NodeId {
+            return id;
+        }
+    };
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const allocator = arena.allocator();
+    var tree = syntax.Document.init(allocator, allocator);
+    defer tree.releaseScratch();
+    var projections = Projection.init(&tree, allocator, Callbacks.lookup, Callbacks.patched);
+    var offset: usize = 0;
+    const source = try @import("json.zig").parse(&tree,
+        \\{"type":"object","properties":{"id":{"readOnly":true},"secret":{"writeOnly":true}}}
+    , &offset);
+    const input = try projections.project(source, .input, false);
+    const output = try projections.project(source, .output, false);
+    try projections.prepare();
+    const first = projections.index(tree.fieldKnown(input, "$ref").?).?;
+    const second = projections.index(tree.fieldKnown(output, "$ref").?).?;
+    try std.testing.expectEqual(@as(u32, 0), first);
+    try std.testing.expectEqual(@as(u32, 1), second);
+    try std.testing.expectEqual(input, try projections.project(source, .input, false));
+    try std.testing.expectEqual(null, projections.index(try tree.addInteger(first)));
+    try std.testing.expectEqual(null, projections.index(try tree.addString(prefix ++ "0")));
+    const in_props = tree.fieldKnown(try projections.resolve(first), "properties").?;
+    const out_props = tree.fieldKnown(try projections.resolve(second), "properties").?;
+    try std.testing.expectEqual(1, tree.object(in_props).count());
+    try std.testing.expectEqual(1, tree.object(out_props).count());
+    try std.testing.expectEqualStrings("secret", tree.object(in_props).keys()[0]);
+    try std.testing.expectEqualStrings("id", tree.object(out_props).keys()[0]);
+}
 
 test "projection cache separates direction and defaults across node growth" {
     var cache = NeededCache.init(std.testing.allocator);

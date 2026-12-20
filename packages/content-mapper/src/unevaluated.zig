@@ -8,10 +8,10 @@ const NodeId = syntax.NodeId;
 pub const Unevaluated = struct {
     tree: *syntax.Document,
     allocator: std.mem.Allocator,
-    lookup: *const fn ([]const u8) anyerror!NodeId,
+    lookup: *const fn (NodeId) anyerror!NodeId,
     cache: hashes.IntMap(NodeId, NodeId),
 
-    pub fn init(tree: *syntax.Document, allocator: std.mem.Allocator, lookup: *const fn ([]const u8) anyerror!NodeId) Unevaluated {
+    pub fn init(tree: *syntax.Document, allocator: std.mem.Allocator, lookup: *const fn (NodeId) anyerror!NodeId) Unevaluated {
         return .{ .tree = tree, .allocator = allocator, .lookup = lookup, .cache = .init(allocator) };
     }
     inline fn field(self: *const Unevaluated, value: NodeId, comptime name: []const u8) ?NodeId {
@@ -52,8 +52,7 @@ pub const Unevaluated = struct {
                 try alternatives.appendSlice(self.allocator, self.tree.object(patterns).values());
             }
             if (self.field(current, "$ref")) |reference| {
-                if (self.tree.kind(reference) != .string) return error.Invalid;
-                try pending.append(self.allocator, try self.lookup(self.tree.string(reference)));
+                try pending.append(self.allocator, try self.lookup(reference));
             }
             if (self.field(current, "allOf")) |members| {
                 if (self.tree.kind(members) != .array) return error.Invalid;

@@ -122,7 +122,7 @@ fn beginDocument(len: usize, mode: ctx.RenderMode) void {
 }
 
 fn beginGeneration(inline_types: bool) void {
-    ctx.gen = .init(&ctx.tree, ctx.arena.allocator(), refs.lookupRef, refs.patchedSchema, inline_types);
+    ctx.gen = .init(&ctx.tree, ctx.arena.allocator(), refs.lookupRef, refs.lookupNode, refs.patchedSchema, inline_types);
     refs.walk.reset();
 }
 

@@ -155,13 +155,20 @@ fn writeDeferred() anyerror!void {
         if (!gen.inline_common_types or index < gen.external_schemas.items.len) {
             try write("interface __externalSchemas " ++ open_type);
             while (index < gen.external_schemas.items.len) : (index += 1) {
-                const ref = gen.external_schemas.items[index];
-                try writer.quoted(ref);
-                try write(": ");
+                const id = gen.external_schemas.items[index];
                 const previous = gen.defaults_required;
-                gen.defaults_required = gen.projections.referenceDefaults(ref) orelse previous;
                 defer gen.defaults_required = previous;
-                try schema.emit(try refs.lookupRef(ref), 0);
+                const target = if (gen.projections.index(id)) |i| blk: {
+                    try writer.projectionKey(i);
+                    gen.defaults_required = gen.projections.entries.items[i].defaults;
+                    break :blk try gen.projections.resolve(i);
+                } else blk: {
+                    const ref = tree.string(id);
+                    try writer.quoted(ref);
+                    break :blk try refs.lookupRef(ref);
+                };
+                try write(": ");
+                try schema.emit(target, 0);
                 try write(end_member);
             }
             try writer.endType("\n");

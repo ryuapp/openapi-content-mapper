@@ -9,7 +9,7 @@ const reference_graph_threshold = 128 * 1024;
 
 allocator: std.mem.Allocator,
 tree: *const syntax.Document,
-lookup: *const fn ([]const u8) anyerror!NodeId,
+lookup: *const fn (NodeId) anyerror!NodeId,
 error_offset: *usize,
 ancestors: Flags = .{},
 patched: Flags = .{},
@@ -127,7 +127,7 @@ pub fn children(self: *ReferenceWalk, current: NodeId) ![]const NodeId {
             try self.child_nodes.appendSlice(self.allocator, self.tree.array(current).items);
         } else if (self.tree.kind(current) == .object) {
             if (self.tree.fieldKnown(current, "$ref")) |id| {
-                if (self.tree.kind(id) == .string) try self.child_nodes.append(self.allocator, try self.lookup(self.tree.string(id)));
+                try self.child_nodes.append(self.allocator, try self.lookup(id));
             }
             inline for ([_][]const u8{ "properties", "patternProperties", "$defs" }) |key| {
                 if (self.tree.fieldKnown(current, key)) |entries| {

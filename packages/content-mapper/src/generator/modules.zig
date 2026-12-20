@@ -245,8 +245,8 @@ fn moduleUsesDefaults(start: NodeId) !bool {
             found = true;
             break;
         }
-        if (string(field(value, "$ref"))) |ref| {
-            const target = refs.lookupRef(ref) catch {
+        if (refs.reference(value)) |ref| {
+            const target = refs.lookupNode(ref) catch {
                 found = true;
                 break;
             };

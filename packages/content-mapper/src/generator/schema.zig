@@ -30,7 +30,9 @@ const write = writer.write;
 pub fn emit(raw: NodeId, depth: usize) anyerror!void {
     const reference = field(raw, "$ref");
     if (ctx.render_mode != .modules and reference != null and depth <= 100 and tree.object(raw).count() == 1) {
-        if (string(reference)) |ref| if (try schema_refs.writeDirectSchemaReference(ref)) return;
+        if (string(reference)) |ref| {
+            if (try schema_refs.writeDirectSchemaReference(ref)) return;
+        } else if (gen.projections.index(reference.?)) |i| return schema_refs.writeProjected(raw, i);
     }
     const mark = if (reference == null) writer.sharingMark() else null;
     try schemaInner(raw, depth);
@@ -138,7 +140,7 @@ pub fn hasComposition(v: NodeId) bool {
 
 pub fn writeNonNullValue(v: NodeId, depth: usize) anyerror!void {
     if (field(v, "$defs")) |defs| if (tree.kind(defs) != .object) return error.Invalid;
-    if (string(field(v, "$ref"))) |ref| return schema_refs.writeReference(v, ref, depth);
+    if (refs.reference(v)) |ref| return schema_refs.writeReference(v, ref, depth);
     if (hasComposition(v)) return composition.writeComposition(v, depth);
     return writeBase(v, depth);
 }

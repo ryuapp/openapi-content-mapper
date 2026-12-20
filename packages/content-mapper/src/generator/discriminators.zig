@@ -275,12 +275,12 @@ pub fn discriminatorItem(item: NodeId, discriminator: ?NodeId, depth: usize) any
     if (tree.kind(disc) != .object) return error.Invalid;
     const property = string(field(disc, "propertyName")) orelse return error.Invalid;
     if (!gen.legacy_discriminator) return schema.emit(item, depth);
-    const ref = string(field(item, "$ref")) orelse return schema.emit(item, depth);
-    const original_ref = if (gen.projections.referenceSource(ref)) |source|
-        string(field(source, "$ref")) orelse return schema.emit(item, depth)
+    const ref = refs.reference(item) orelse return schema.emit(item, depth);
+    const original_ref = if (gen.projections.index(ref)) |i|
+        string(field(gen.projections.entries.items[i].source, "$ref")) orelse return schema.emit(item, depth)
     else
-        ref;
-    const target_schema = try refs.resolveReference(ref);
+        tree.string(ref);
+    const target_schema = try refs.resolve(item);
     if (declaredDiscriminatorTag(target_schema, property) != null) {
         if (ctx.isRequired(refs.patchedSchema(target_schema), property)) return schema.emit(item, depth);
         try helpers.useTypeHelper(.__RequiredOnObjects);

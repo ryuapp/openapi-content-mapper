@@ -88,7 +88,7 @@ pub fn intersectionRequired(v: NodeId) !?NodeId {
                 }
             }
         }
-        if (string(field(item, "$ref"))) |ref| try pending.append(ctx.arena.allocator(), try refs.lookupRef(ref));
+        if (refs.reference(item)) |ref| try pending.append(ctx.arena.allocator(), try refs.lookupNode(ref));
         if (field(item, "allOf")) |list| {
             if (tree.kind(list) != .array) return error.Invalid;
             try pending.appendSlice(ctx.arena.allocator(), tree.array(list).items);
@@ -229,8 +229,8 @@ fn transparentAllOfReference(item: NodeId, target: NodeId) !bool {
         if (try hasCompositionCore(current) or schema.isNullable(current) or
             (!gen.openapi_30 and tree.stringLimit(current) != .unbounded) or
             tree.object(current).containsAnyKeyword(&.{ .required, .items, .prefixItems, .minItems, .maxItems })) return false;
-        const ref = string(field(current, "$ref")) orelse return false;
-        current = try refs.lookupRef(ref);
+        const ref = refs.reference(current) orelse return false;
+        current = try refs.lookupNode(ref);
     }
     return true;
 }

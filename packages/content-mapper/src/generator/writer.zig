@@ -1,5 +1,6 @@
 const std = @import("std");
 const byte_string = @import("../equal.zig");
+const projection = @import("../projection.zig");
 const syntax = @import("../document.zig");
 const scanner = @import("scanner");
 const type_sharing = @import("../type_sharing.zig");
@@ -98,6 +99,13 @@ fn writeEscapedQuote(s: []const u8, first: usize) !void {
         start = i + 1;
     }
     try write(s[start..]);
+    try write("\"");
+}
+
+pub fn projectionKey(index: u32) !void {
+    var buf: [10]u8 = undefined;
+    try write("\"" ++ projection.prefix);
+    try write(std.fmt.bufPrint(&buf, "{d}", .{index}) catch unreachable);
     try write("\"");
 }
 

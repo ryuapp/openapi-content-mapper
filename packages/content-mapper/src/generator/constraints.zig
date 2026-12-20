@@ -40,8 +40,8 @@ pub fn excludedLiterals(v: NodeId) ![]const NodeId {
         if (tree.kind(raw) != .object or visited.contains(raw)) continue;
         try visited.put(raw, {});
         const item = refs.patchedSchema(raw);
-        if (string(field(item, "$ref"))) |ref| {
-            try pending.append(allocator, try refs.lookupRef(ref));
+        if (refs.reference(item)) |ref| {
+            try pending.append(allocator, try refs.lookupNode(ref));
             if (gen.openapi_30) continue;
         }
         has_finite_source = has_finite_source or tree.object(item).containsAnyKeyword(finite);

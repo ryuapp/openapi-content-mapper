@@ -19,7 +19,7 @@ const tree = &ctx.tree;
 pub var walk: ReferenceWalk = .{
     .allocator = ctx.allocator,
     .tree = tree,
-    .lookup = lookupRef,
+    .lookup = lookupNode,
     .error_offset = &io.last_error_offset,
 };
 
@@ -69,10 +69,6 @@ fn findAnchor(value: NodeId, name: []const u8, is_map: bool, depth: usize, found
 
 pub fn lookupRef(ref: []const u8) !NodeId {
     if (gen.reference_targets.get(ref)) |target| return target;
-    if (try gen.projections.resolve(ref)) |target| {
-        try gen.reference_targets.put(ctx.arena.allocator(), ref, target);
-        return target;
-    }
     const target = lookupRefInner(ref) catch |err| {
         if (tree.origin(ref)) |origin| io.last_error_offset = origin.start;
         return err;
@@ -110,9 +106,28 @@ pub fn lookupRefInner(ref: []const u8) !NodeId {
     return current;
 }
 
+pub fn reference(value: NodeId) ?NodeId {
+    const id = field(value, "$ref") orelse return null;
+    return if (tree.kind(id) == .string or gen.projections.index(id) != null) id else null;
+}
+
+pub fn lookupNode(id: NodeId) anyerror!NodeId {
+    if (string(id)) |ref| return lookupRef(ref);
+    const i = gen.projections.index(id) orelse return error.Invalid;
+    return gen.projections.resolve(i);
+}
+
 pub fn resolve(value: NodeId) anyerror!NodeId {
-    const first = string(field(value, "$ref")) orelse return value;
-    return resolveReference(first);
+    var current = value;
+    var remaining = gen.projections.entries.items.len;
+    while (field(current, "$ref")) |id| {
+        if (string(id)) |ref| return resolveReference(ref);
+        const i = gen.projections.index(id) orelse break;
+        if (remaining == 0) return error.CyclicReference;
+        remaining -= 1;
+        current = try gen.projections.resolve(i);
+    }
+    return current;
 }
 
 pub fn resolveReference(first: []const u8) anyerror!NodeId {

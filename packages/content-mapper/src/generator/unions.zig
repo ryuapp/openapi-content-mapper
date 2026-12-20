@@ -25,8 +25,8 @@ pub fn oneOfAnalysis() one_of.Analysis {
 
 pub fn oneOfTarget(raw: NodeId) !NodeId {
     if (tree.kind(raw) != .object or tree.object(raw).count() != 1) return refs.patchedSchema(raw);
-    const ref = string(field(raw, "$ref")) orelse return refs.patchedSchema(raw);
-    return refs.patchedSchema(try refs.lookupRef(ref));
+    const ref = refs.reference(raw) orelse return refs.patchedSchema(raw);
+    return refs.patchedSchema(try refs.lookupNode(ref));
 }
 
 pub fn negatedPropertyObject(raw: NodeId) anyerror!?one_of.Shape {

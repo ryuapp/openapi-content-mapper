@@ -37,14 +37,14 @@ pub fn propertyNameEnum(v: NodeId) !?PropertyNameEnum {
     const rule = field(v, "propertyNames") orelse return null;
     var current = rule;
     for (0..100) |_| {
-        const ref = string(field(current, "$ref")) orelse {
+        const ref = refs.reference(current) orelse {
             const values = unions.oneOfAnalysis().enumValues(current) orelse return null;
             var string_count: usize = 0;
             for (values) |value| string_count += @intFromBool(tree.kind(value) == .string);
             return .{ .rule = rule, .values = values, .string_count = string_count };
         };
         if (tree.object(current).count() != 1) return null;
-        current = try refs.lookupRef(ref);
+        current = try refs.lookupNode(ref);
     }
     return null;
 }
@@ -54,9 +54,9 @@ pub fn forbidsEmptyPropertyName(v: NodeId) !bool {
     var rule = field(v, "propertyNames") orelse return false;
     for (0..100) |_| {
         if ((tree.lengthBound(field(rule, "minLength")) orelse 0) > 0) return true;
-        const ref = string(field(rule, "$ref")) orelse return false;
+        const ref = refs.reference(rule) orelse return false;
         if (tree.object(rule).count() != 1) return false;
-        rule = try refs.lookupRef(ref);
+        rule = try refs.lookupNode(ref);
     }
     return false;
 }
