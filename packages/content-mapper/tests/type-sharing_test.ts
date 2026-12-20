@@ -31,6 +31,21 @@ test("sharing state resets after both successful and failed generation", () => {
   expect(next).toEqual(first);
 });
 
+test("incremental navigation keeps shared and inline output separate", () => {
+  const large = source + "\n#" + " ".repeat(1024 * 1024);
+  const { project } = openProject({ options: { experimentalInlineCommonTypes: true } });
+  const shared = transform(source, path, undefined, true);
+  const inline = transform(source, path, project, true);
+  expect(inline.text).not.toEqual(shared.text);
+  for (let i = 0; i < 4; i++) {
+    expect(transform(large, path, undefined, true)).toEqual(shared);
+  }
+  for (let i = 0; i < 4; i++) {
+    expect(transform(large, path, project, true)).toEqual(inline);
+  }
+  expect(transform(large, path, undefined, true)).toEqual(shared);
+});
+
 test("inline projects keep repeated operations at each path with equivalent public types", () => {
   const shared = openProject({});
   const inlined = openProject({ options: { experimentalInlineCommonTypes: true } });

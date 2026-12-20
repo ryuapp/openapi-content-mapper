@@ -136,6 +136,7 @@ const CaptureHint = struct {
 pub const Snapshot = struct {
     pool: std.heap.ArenaAllocator,
     previous_len: usize = 0,
+    inline_types: bool = false,
     prefix: [48]u8 = undefined,
     suffix: [48]u8 = undefined,
     hint: CaptureHint = .{},
