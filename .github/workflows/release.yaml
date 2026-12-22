@@ -13,7 +13,7 @@ concurrency:
 jobs:
   publish:
     if: github.ref == 'refs/heads/main'
-    name: Version and publish with Tegami
+    name: Version, stage, or finalize with Tegami
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -28,7 +28,7 @@ jobs:
         with:
           cache: false
       - run: vp run check
-      - name: Version and publish packages
+      - name: Prepare a release PR, stage on npm, or finalize GitHub releases
         run: pnpm tegami ci
         env:
           GITHUB_TOKEN: ${{ github.token }}
