@@ -1,5 +1,7 @@
 # openapi-content-mapper
 
+<img align="right" src="./.github/logo.svg" height="150px" alt="openapi-content-mapper logo" />
+
 Import OpenAPI schemas directly as TypeScript types.
 
 ## Packages
