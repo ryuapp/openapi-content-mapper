@@ -4,7 +4,7 @@
 
 Import OpenAPI schemas directly as TypeScript types.
 
-## Packages
+**Packages**
 
 - [openapi-content-mapper](./packages/content-mapper)
 - [@openapi-content-mapper/fetch](./packages/fetch)
