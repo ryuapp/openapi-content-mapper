@@ -7,7 +7,6 @@
     "url": "git+https://github.com/ryuapp/openapi-content-mapper.git"
   },
   "files": [
-    "MIGRATION.md",
     "dist/client.js",
     "dist/path.js",
     "dist/query.js",
@@ -26,7 +25,9 @@
     }
   },
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "directory": "dist",
+    "linkDirectory": false
   },
   "devDependencies": {
     "@types/node": "catalog:",

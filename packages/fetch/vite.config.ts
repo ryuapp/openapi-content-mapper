@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   run: {
     tasks: {
-      build: ["tsc -p tsconfig.build.json", "vp pm pack --pack-destination dist"],
+      build: ["tsc -p tsconfig.build.json", "node ../../scripts/pack.ts"],
       test: {
         command: "vp test --coverage",
         dependsOn: ["test:types"],

@@ -158,7 +158,7 @@ await api.request("/upload", {
 
 ## Migration Guide
 
-If you're migrating from `openapi-fetch`, ask your AI assistant to read the [migration guide](./MIGRATION.md).
+If you're migrating from `openapi-fetch`, ask your AI assistant to read the [migration guide](https://github.com/ryuapp/openapi-content-mapper/blob/main/packages/fetch/MIGRATION.md).
 
 ## License
 

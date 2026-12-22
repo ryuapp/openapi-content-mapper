@@ -46,7 +46,7 @@ export default defineConfig({
       },
     },
     async onSuccess() {
-      await $`vp pm pack --pack-destination dist`;
+      await $`node ../../scripts/pack.ts`;
     },
   },
   run: {
