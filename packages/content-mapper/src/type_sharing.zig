@@ -2,6 +2,7 @@
 const std = @import("std");
 const byte_string = @import("equal.zig");
 const layout = @import("type_layout.zig");
+const rpc = @import("rpc_wire.zig");
 const Allocator = std.mem.Allocator;
 const none = std.math.maxInt(u32);
 
@@ -35,7 +36,7 @@ pub const Sharing = struct {
         try self.blocks.insert(self.allocator, mark.index, block);
     }
 
-    pub fn emit(self: *Sharing, output: *std.ArrayList(u8), spans: *std.ArrayList(Span), roles: *std.ArrayList(u8), scratch: *std.ArrayList(u8), allocator: Allocator) !void {
+    pub fn emit(self: *Sharing, format: layout.Format, output: *std.ArrayList(u8), spans: *std.ArrayList(Span), roles: *std.ArrayList(u8), scratch: *std.ArrayList(u8), allocator: Allocator) !void {
         const source = output.items;
         var keys = std.HashMap(u32, u32, Context, 80).initContext(self.allocator, .{ .source = source, .blocks = self.blocks.items });
         var groups: std.ArrayList(Group) = .empty;
@@ -72,11 +73,12 @@ pub const Sharing = struct {
             count += 1;
         };
         scratch.clearRetainingCapacity();
+        if (format != .typescript) try rpc.begin(scratch, allocator, source.len, spans.items.len);
         var builder = Builder{
             .source = source,
             .source_spans = spans.items,
             .source_roles = roles.items,
-            .writer = .{ .output = scratch, .allocator = allocator },
+            .writer = .{ .output = scratch, .allocator = allocator, .format = format },
             .blocks = if (count == 0) &.{} else self.blocks.items,
             .groups = groups.items,
         };
@@ -93,6 +95,7 @@ pub const Sharing = struct {
             try builder.writer.text(";\n");
         }
         std.debug.assert(builder.writer.depth == 0);
+        if (format != .typescript) return rpc.finish(scratch, allocator, builder.spans.items, builder.roles.items);
         // Rendering copies each retained token at most once. Existing capacities
         // therefore cover the final mappings without another allocation.
         spans.clearRetainingCapacity();
@@ -213,7 +216,7 @@ fn exerciseSharing(allocator: Allocator) !void {
         try output.ensureTotalCapacity(a, 4096);
     }
     try output.appendSlice(a, ";\n");
-    try sharing.emit(&output, &spans, &roles, &scratch, a);
+    try sharing.emit(.typescript, &output, &spans, &roles, &scratch, a);
     try std.testing.expect(byte_string.startsWith(output.items, "first: __Type0; second: __Type0;\n"));
     try std.testing.expect(byte_string.endsWith(output.items, "type __Type0 = " ++ body ++ ";\n"));
     try std.testing.expectEqual(@as(usize, 1), spans.items.len);
@@ -246,7 +249,7 @@ test "a single range reported twice is not a repeated type" {
     try output.appendSlice(a, body);
     try sharing.finish(inner, output.items);
     try sharing.finish(outer, output.items);
-    try sharing.emit(&output, &spans, &roles, &scratch, a);
+    try sharing.emit(.typescript, &output, &spans, &roles, &scratch, a);
     try std.testing.expectEqualStrings(body, output.items);
 }
 
@@ -273,7 +276,7 @@ test "nested repeated types use verified child identities without alias cycles" 
         try sharing.finish(outer, output.items);
     }
     try output.appendSlice(a, ";\n");
-    try sharing.emit(&output, &spans, &roles, &scratch, a);
+    try sharing.emit(.typescript, &output, &spans, &roles, &scratch, a);
     try std.testing.expectEqualStrings("first: __Type1; second: __Type1;\ntype __Type0 = { value: string; optional?: number; };\ntype __Type1 = { left: __Type0; right: __Type0; };\n", output.items);
 }
 
@@ -312,6 +315,6 @@ test "unique, short and non-object expressions stay unchanged" {
         try sharing.finish(mark, output.items);
     }
     const expected = try a.dupe(u8, output.items);
-    try sharing.emit(&output, &spans, &roles, &scratch, a);
+    try sharing.emit(.typescript, &output, &spans, &roles, &scratch, a);
     try std.testing.expectEqualStrings(expected, output.items);
 }

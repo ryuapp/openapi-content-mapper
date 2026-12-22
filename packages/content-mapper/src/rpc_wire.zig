@@ -11,7 +11,7 @@ const pairs = blk: {
     break :blk table;
 };
 
-fn escapeText(output: *Bytes, allocator: Allocator, text: []const u8) !void {
+pub fn escapeText(output: *Bytes, allocator: Allocator, text: []const u8) !void {
     var remaining = text;
     while (remaining.len != 0) {
         const size = @min(remaining.len, 4096);
@@ -47,10 +47,18 @@ inline fn number(output: *Bytes, value: u32) void {
 }
 
 pub fn encode(output: *Bytes, allocator: Allocator, text: []const u8, spans: []const Span, roles: []const u8) !void {
-    output.clearRetainingCapacity();
-    try output.ensureTotalCapacityPrecise(allocator, text.len +| (text.len / 8) +| (spans.len *| 29) +| 64);
-    output.appendSliceAssumeCapacity("{\"extension\":\".ts\",\"text\":\"");
+    try begin(output, allocator, text.len, spans.len);
     try escapeText(output, allocator, text);
+    try finish(output, allocator, spans, roles);
+}
+
+pub fn begin(output: *Bytes, allocator: Allocator, len: usize, count: usize) !void {
+    output.clearRetainingCapacity();
+    try output.ensureTotalCapacityPrecise(allocator, len +| (len / 8) +| (count *| 29) +| 64);
+    output.appendSliceAssumeCapacity("{\"extension\":\".ts\",\"text\":\"");
+}
+
+pub fn finish(output: *Bytes, allocator: Allocator, spans: []const Span, roles: []const u8) !void {
     try output.appendSlice(allocator, "\",\"mappings\":[");
     for (spans, 0..) |span, i| {
         try output.ensureUnusedCapacity(allocator, 52);

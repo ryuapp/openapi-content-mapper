@@ -13,6 +13,7 @@ const writer = @import("generator/writer.zig");
 
 const retained_arena_limit = 16 * 1024 * 1024;
 const NodeId = syntax.NodeId;
+const OutputFormat = @import("type_layout.zig").Format;
 
 const field = ctx.field;
 const string = ctx.string;
@@ -43,18 +44,23 @@ fn parseInput(len: usize, format: u32) ?NodeId {
 }
 
 export fn transform(len: usize, format: u32, inline_types: bool) u32 {
-    return transformDocument(len, format, .types, inline_types);
+    return transformDocument(len, format, .types, inline_types, .typescript);
 }
 
 export fn transform_navigation(len: usize, format: u32, inline_types: bool) u32 {
-    return transformDocument(len, format, .navigation, inline_types);
+    return transformDocument(len, format, .navigation, inline_types, .typescript);
 }
 
 export fn transform_modules(len: usize, format: u32, inline_types: bool) u32 {
-    return transformDocument(len, format, .modules, inline_types);
+    return transformDocument(len, format, .modules, inline_types, .typescript);
 }
 
-fn transformDocument(len: usize, format: u32, mode: ctx.RenderMode, inline_types: bool) u32 {
+export fn transform_rpc(len: usize, format: u32, inline_types: bool, utf16: bool) usize {
+    if (transformDocument(len, format, .navigation, inline_types, if (utf16) .rpc_utf16 else .rpc_utf8) != 0) return 0;
+    return io.rpc_length;
+}
+
+fn transformDocument(len: usize, format: u32, mode: ctx.RenderMode, inline_types: bool, output_format: OutputFormat) u32 {
     beginDocument(len, mode);
     defer ctx.tree.releaseTables();
     beginGeneration(inline_types);
@@ -62,7 +68,7 @@ fn transformDocument(len: usize, format: u32, mode: ctx.RenderMode, inline_types
         const bytes = io.input[0..len];
         if (ctx.snapshot.previous_len != 0 and ctx.snapshot.inline_types != inline_types) ctx.snapshot.discard();
         if (ctx.snapshot.replay(bytes, &io.output, &io.spans, &io.span_roles, &ctx.gen.shared_types, ctx.allocator, scalars.scalarType) catch false) {
-            return renderTypes();
+            return renderTypes(output_format);
         }
         io.clearOutput();
         ctx.gen.shared_types.blocks.clearRetainingCapacity();
@@ -99,12 +105,19 @@ fn transformDocument(len: usize, format: u32, mode: ctx.RenderMode, inline_types
         return 2;
     };
     if (ctx.snapshot.recording) ctx.snapshot.save(&ctx.tree, io.output.items, io.spans.items, io.span_roles.items, &ctx.gen.shared_types) catch {};
-    return renderTypes();
+    return renderTypes(output_format);
 }
 
-fn renderTypes() u32 {
+fn renderTypes(output_format: OutputFormat) u32 {
     if (ctx.gen.inline_common_types) ctx.gen.shared_types.blocks.clearRetainingCapacity();
-    ctx.gen.shared_types.emit(&io.output, &io.spans, &io.span_roles, &io.shared_output, ctx.allocator) catch |err| {
+    if (output_format == .rpc_utf16) @import("wasm_io.zig").convertOffsets(false) catch return 2;
+    var reply = std.ArrayList(u8).fromOwnedSlice(io.input);
+    defer if (output_format != .typescript) {
+        io.input = reply.items.ptr[0..reply.capacity];
+        io.rpc_length = reply.items.len;
+    };
+    const scratch = if (output_format == .typescript) &io.shared_output else &reply;
+    ctx.gen.shared_types.emit(output_format, &io.output, &io.spans, &io.span_roles, scratch, ctx.allocator) catch |err| {
         io.last_error_name = @errorName(err);
         return 2;
     };

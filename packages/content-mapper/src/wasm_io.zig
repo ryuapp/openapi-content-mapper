@@ -17,12 +17,14 @@ const Buffers = struct {
     spans: std.ArrayList(Span) = .empty,
     span_roles: std.ArrayList(u8) = .empty,
     input_length: usize = 0,
+    rpc_length: usize = 0,
     generated_positions: Utf16Index = .{},
     original_positions: Utf16Index = .{},
     spans_are_utf16: bool = false,
 
     pub fn begin(self: *Buffers, len: usize) void {
         self.input_length = len;
+        self.rpc_length = 0;
         self.last_error_offset = 0;
         self.last_error_name = "";
         self.clearOutput();
@@ -40,18 +42,23 @@ const Buffers = struct {
 export fn spans_utf16() u32 {
     if (buffers.spans_are_utf16 or buffers.spans.items.len == 0) return 0;
     if (!(buffers.generated_positions.build(A, buffers.output.items) catch return 1)) return 1;
-    if (!(buffers.original_positions.build(A, buffers.input[0..buffers.input_length]) catch return 1)) return 1;
-    if (buffers.generated_positions.dense() or buffers.original_positions.dense()) {
-        convertSpansUtf16(true);
-    } else {
-        convertSpansUtf16(false);
-    }
+    convertOffsets(true) catch return 1;
     buffers.spans_are_utf16 = true;
     return 0;
 }
 
-fn convertSpansUtf16(comptime check_blocks: bool) void {
-    const generated_non_ascii = !buffers.generated_positions.empty();
+pub fn convertOffsets(comptime generated: bool) !void {
+    if (buffers.spans.items.len == 0) return;
+    if (!try buffers.original_positions.build(A, buffers.input[0..buffers.input_length])) return error.Invalid;
+    if ((generated and buffers.generated_positions.dense()) or buffers.original_positions.dense()) {
+        convertSpansUtf16(generated, true);
+    } else {
+        convertSpansUtf16(generated, false);
+    }
+}
+
+fn convertSpansUtf16(comptime generated: bool, comptime check_blocks: bool) void {
+    const generated_non_ascii = generated and !buffers.generated_positions.empty();
     const original_non_ascii = !buffers.original_positions.empty();
     var generated_hint: usize = 0;
     var original_hint: usize = 0;
@@ -132,7 +139,7 @@ export fn rpc_result(utf16: bool) usize {
 }
 
 export fn rpc_result_ptr() [*]const u8 {
-    return buffers.shared_output.items.ptr;
+    return if (buffers.rpc_length != 0) buffers.input.ptr else buffers.shared_output.items.ptr;
 }
 
 export fn error_offset() usize {

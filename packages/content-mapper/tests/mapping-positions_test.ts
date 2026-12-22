@@ -10,6 +10,45 @@ const decoder = new TextDecoder("utf-8", { ignoreBOM: true });
 const file = resolve("tests/fixtures/unicode-mappings.yaml");
 const fixture = readFileSync(file, "utf8");
 
+test("direct RPC rendering preserves escaped text and mappings across buffer reuse", async () => {
+  const direct = (await WebAssembly.instantiate(coreModule)).exports;
+  const repeated = {
+    type: "object",
+    description: '猫🐾\n"quoted"\\path\t*/',
+    properties: { 'é\\"🐾': { type: "string" }, after: { type: "number" } },
+  };
+  const large = JSON.stringify({
+    openapi: "3.1.0",
+    paths: {},
+    components: {
+      schemas: Object.fromEntries(Array.from({ length: 800 }, (_, i) => ["Item" + i, repeated])),
+    },
+  });
+  for (const [source, format] of [
+    [fixture, 1],
+    [large, 0],
+    [fixture, 1],
+  ] as const) {
+    const bytes = encoder.encode(source);
+    for (const inline of [0, 1]) {
+      for (const utf16 of [0, 1]) {
+        const ptr = wasm.input_ptr(bytes.length) >>> 0;
+        new Uint8Array(wasm.memory.buffer, ptr, bytes.length).set(bytes);
+        assert.strictEqual(wasm.transform_navigation(bytes.length, format, inline), 0);
+        const size = wasm.rpc_result(utf16) >>> 0;
+        assert.isAbove(size, 0);
+        const expected = new Uint8Array(wasm.memory.buffer, wasm.rpc_result_ptr() >>> 0, size);
+        const input = direct.input_ptr(bytes.length) >>> 0;
+        new Uint8Array(direct.memory.buffer, input, bytes.length).set(bytes);
+        const length = direct.transform_rpc(bytes.length, format, inline, utf16) >>> 0;
+        assert.strictEqual(length, size);
+        const actual = new Uint8Array(direct.memory.buffer, direct.rpc_result_ptr() >>> 0, length);
+        assert.deepStrictEqual(actual, expected);
+      }
+    }
+  }
+});
+
 for (const [name, text, prefix] of [
   ["sparse Unicode", "ASCII before é 猫 🐾 é 𠮷 and after", ""],
   ["BOM and Unicode comments", "é 猫 🐾", "\uFEFF# é 猫 🐾\n"],

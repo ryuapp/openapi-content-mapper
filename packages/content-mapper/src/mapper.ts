@@ -38,6 +38,7 @@ interface CoreExports {
   span_roles_ptr?(): number;
   transform: CoreFunction;
   transform_navigation?: CoreFunction;
+  transform_rpc(length: number, format: 0 | 1 | 2, inlineTypes: number, utf16: number): number;
   transform_modules?: CoreFunction;
   parse_document: CoreFunction;
 }
@@ -1100,17 +1101,16 @@ function tryWireTransform(chunks: readonly Buffer[], size: number): boolean {
       return false;
     }
     const length = wasm.decode_rpc_input(escapedLength) >>> 0;
-    if (
-      !length ||
-      wasm.transform_navigation?.(
+    if (!length) {
+      return false;
+    }
+    const resultLength =
+      wasm.transform_rpc(
         length,
         documentFormat(request.params.fileName),
         Number(project.inlineTypes === true),
-      ) !== 0
-    ) {
-      return false;
-    }
-    const resultLength = wasm.rpc_result(positionEncoding === "utf-16" ? 1 : 0) >>> 0;
+        Number(positionEncoding === "utf-16"),
+      ) >>> 0;
     if (!resultLength) {
       return false;
     }
