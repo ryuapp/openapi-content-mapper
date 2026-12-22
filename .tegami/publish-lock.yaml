@@ -1,0 +1,20 @@
+core:changelogs:
+  - content: "---\npackages:\n  openapi-content-mapper:\n    type: patch\n  \"@openapi-content-mapper/fetch\":\n    type: patch\n---\n\n### Prepare initial release\n"
+    filename: 2026-12-22-mxz012wm.md
+    v: 0.0.0
+  - content: "---\npackages:\n  \"@openapi-content-mapper/fetch\":\n    type: patch\n---\n\n# Expose typed requests through api.request (#2)\n"
+    filename: 2026-12-22-mxz012wk.md
+    v: 0.0.0
+core:packages:
+  - changelogIds:
+      - 2026-12-22-mxz012wm.md
+    id: npm:openapi-content-mapper
+    updated: true
+  - changelogIds:
+      - 2026-12-22-mxz012wk.md
+      - 2026-12-22-mxz012wm.md
+    id: npm:@openapi-content-mapper/fetch
+    updated: true
+npm:packages:
+  - id: npm:openapi-content-mapper
+  - id: npm:@openapi-content-mapper/fetch
