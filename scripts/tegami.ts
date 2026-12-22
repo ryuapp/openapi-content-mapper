@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { parseArgs } from "node:util";
 import { $ } from "dax";
 import { tegami, type PublishPlan } from "tegami";
@@ -23,6 +24,18 @@ const release = tegami({
           throw new Error(`Run pnpm tegami ci to stage ${pkg.name} before creating a release.`);
         }
         return false;
+      },
+    },
+    {
+      name: "format-changelogs",
+      async applyCliDraft(draft) {
+        const files = this.graph
+          .getPackages()
+          .filter((pkg) => draft.getPackageDraft(pkg.id)?.changelogs?.length)
+          .map((pkg) => join(pkg.path, "CHANGELOG.md"));
+        if (files.length > 0) {
+          await $`vp fmt ${files}`;
+        }
       },
     },
     github({
