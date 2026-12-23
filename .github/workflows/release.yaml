@@ -26,7 +26,7 @@ jobs:
           fetch-depth: 0
       - uses: $/.github/actions/setup
         with:
-          cache: false
+          cache_tools: false
       - run: vp run check
       - name: Prepare a release PR or stage on npm and create GitHub releases
         run: pnpm tegami ci
