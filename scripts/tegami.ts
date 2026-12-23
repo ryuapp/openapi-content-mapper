@@ -8,7 +8,7 @@ import { NpmPublishTask } from "tegami/providers/npm";
 
 const lockPath = ".tegami/publish-lock.yaml";
 let publishPlan: PublishPlan | undefined;
-const published = new Set<string>();
+const readyForRelease = new Set<string>();
 const release = tegami({
   lockPath,
   conventionalCommits: true,
@@ -20,7 +20,7 @@ const release = tegami({
         publishPlan = plan;
       },
       willPublish({ pkg }) {
-        if (!published.has(pkg.id)) {
+        if (!readyForRelease.has(pkg.id)) {
           throw new Error(`Run pnpm tegami ci to stage ${pkg.name} before creating a release.`);
         }
         return false;
@@ -46,38 +46,45 @@ const release = tegami({
   npm: { client: "pnpm" },
 });
 
-async function stageOrFinalize(plan: PublishPlan) {
+async function stageAndRelease(plan: PublishPlan) {
   const head = (await $`git rev-parse HEAD`.text()).trim();
   const releaseCommit = (
     await $`git log --first-parent -1 --format=%H -- ${lockPath}`.text()
   ).trim();
-  if (head !== releaseCommit) {
-    throw new Error(`Release is pending. Run the release workflow at ${releaseCommit}.`);
-  }
-
   const tasks = plan.tasks.filter((task) => task instanceof NpmPublishTask);
   if (tasks.length !== plan.getPackagesToPublish().length) {
     throw new Error("Expected one npm task per release package.");
   }
-  const statuses = await Promise.all(tasks.map((task) => task.status()));
-  const pending = tasks.filter((_, index) => statuses[index] === "pending");
-  if (pending.length === 0) {
-    for (const { pkg } of tasks) {
-      published.add(pkg.id);
+  const tags = new Set((await $`git tag --points-at ${releaseCommit}`.text()).split(/\r?\n/));
+  const untagged = tasks.filter(({ pkg }) => {
+    const tag = plan.packages.get(pkg.id)?.git?.tag;
+    if (!tag) {
+      throw new Error(`Missing release tag for ${pkg.name}.`);
     }
-    await release.publish();
-    console.log("Confirmed npm publication and finalized GitHub releases.");
+    return !tags.has(tag);
+  });
+  if (head !== releaseCommit) {
+    if (untagged.length > 0) {
+      throw new Error(`Missing release tags. Run the release workflow at ${releaseCommit}.`);
+    }
+    console.log(`Release at ${releaseCommit} is already tagged. Skipping this commit.`);
     return;
   }
+
+  const statuses = await Promise.all(untagged.map((task) => task.status()));
   await Promise.all(
-    pending.map(async ({ pkg }) => {
-      const tag = plan.packages.get(pkg.id)?.npm?.distTag;
-      await $`pnpm stage publish --no-git-checks ${tag ? ["--tag", tag] : []}`.cwd(pkg.path);
+    untagged.map(async ({ pkg }, index) => {
+      if (statuses[index] === "pending") {
+        const tag = plan.packages.get(pkg.id)?.npm?.distTag;
+        await $`pnpm stage publish --no-git-checks ${tag ? ["--tag", tag] : []}`.cwd(pkg.path);
+      }
     }),
   );
-  console.log(
-    "Approve the staged versions on npm, then re-run this workflow to create GitHub releases.",
-  );
+  for (const { pkg } of tasks) {
+    readyForRelease.add(pkg.id);
+  }
+  await release.publish();
+  console.log("GitHub releases are ready. Approve any staged versions on npm to publish them.");
 }
 
 const { tokens } = parseArgs({ allowPositionals: true, strict: false, tokens: true });
@@ -88,7 +95,7 @@ if (tokens.length === 1 && command?.kind === "positional" && command.value === "
     if (!publishPlan) {
       throw new Error("Missing Tegami publish plan.");
     }
-    await stageOrFinalize(publishPlan);
+    await stageAndRelease(publishPlan);
   } else {
     await createCli(release).parseAsync(["version"]);
   }
