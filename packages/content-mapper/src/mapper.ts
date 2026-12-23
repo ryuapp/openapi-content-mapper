@@ -838,6 +838,16 @@ function rootReferencePosition(source: string, parsed: ParsedDocument, reference
   return positionEncoding === "utf-8" ? encoder.encode(source.slice(0, span[2])).length : span[2];
 }
 
+/**
+ * Maps an OpenAPI document to TypeScript source and source positions for the TypeScript host.
+ *
+ * @param content - The original document text.
+ * @param fileName - Selects the input format and provides the base path for relative references.
+ * @param project - Reference files and options from `openProject`.
+ * @param navigation - Include mapping roles for editor navigation.
+ * @param modules - Emit type imports for supported external references.
+ * @returns The generated source and mappings, or diagnostics if generation fails.
+ */
 export function transform(
   content: string,
   fileName = "",

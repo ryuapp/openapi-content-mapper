@@ -16,7 +16,17 @@ import { dynamicNameKey, dynamicScopeKey, specializeDynamic } from "./dynamic.ts
 
 interface ProjectOptions {
   configFileName?: string;
-  options?: { referenceFiles?: unknown; experimentalInlineCommonTypes?: unknown };
+  options?: {
+    /** Local files needed to resolve external references, including transitive ones, relative to `tsconfig.json`. */
+    referenceFiles?: unknown;
+    /**
+     * Set to `true` to inline repeated anonymous object types instead of sharing private aliases.
+     * Inlining can slow down type checking for large schemas. Defaults to `false`.
+     *
+     * @experimental This option may change or be removed in any release, including patch releases.
+     */
+    experimentalInlineCommonTypes?: unknown;
+  };
 }
 
 interface OptionDiagnostic {
@@ -68,8 +78,10 @@ const mapContexts = new Set([
 ]);
 const pathKey = (path: string) => (process.platform === "win32" ? path.toLowerCase() : path);
 
-// Register external documents before transforming so the host can watch them
-// directly and fingerprint their contents for incremental builds.
+/**
+ * Loads the project's reference files and reports which files TypeScript should watch.
+ * The configuration identity includes the file contents so edits invalidate cached results.
+ */
 export function openProject(params: ProjectOptions): {
   project: Project;
   result: { configIdentity: string; watchedFiles: string[]; optionDiagnostics: OptionDiagnostic[] };

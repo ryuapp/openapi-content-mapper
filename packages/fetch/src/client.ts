@@ -4,6 +4,21 @@ import { serializePath } from "./path.ts";
 import { appendQuery, readQuerystring, serializeQuery } from "./query.ts";
 import type { Client, ClientOptions, RuntimeOptions } from "./client-type.ts";
 
+/**
+ * Creates a fetch client that infers request and response types from an OpenAPI schema.
+ *
+ * @typeParam P - The `paths` type imported from your OpenAPI document.
+ * @example
+ * ```ts
+ * import type { paths } from "./api.openapi.yaml";
+ *
+ * const api = createClient<paths>({ baseUrl: "https://example.com" });
+ * const res = await api.request("/pets/{id}", {
+ *   method: "GET",
+ *   params: { path: { id: "42" } },
+ * });
+ * ```
+ */
 export function createClient<P>({
   baseUrl = "",
   fetch: fetcher = globalThis.fetch,
