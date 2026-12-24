@@ -13,19 +13,8 @@ export default defineConfig({
     target: "esnext",
     tsconfig: "tsconfig.build.json",
     dts: false,
-    deps: { neverBundle: ["../dist/core.wasm"] },
-    plugins: [
-      {
-        name: "wasm-source-import",
-        // Rolldown currently emits external source-phase imports as ordinary imports.
-        renderChunk(code) {
-          return code.replace(
-            /import (?:source )?([\w$]+) from ['"]\.\.\/dist\/core\.wasm['"]/g,
-            'import source $1 from "./core.wasm"',
-          );
-        },
-      },
-    ],
+    inputOptions: { experimental: { wasmSourcePhase: "preserve" } },
+    outputOptions: { assetFileNames: "[name][extname]" },
     hooks: {
       "build:before": async () => {
         mkdirSync("dist", { recursive: true });
@@ -52,7 +41,7 @@ export default defineConfig({
   run: {
     tasks: {
       build: "vp pack",
-      "build:wasm": "mise exec -- zig build --prefix dist --prefix-exe-dir .",
+      "build:wasm": "mise exec -- zig build -Dwasm-opt --prefix dist --prefix-exe-dir .",
       test: {
         command: ["vp run test:zig", "vp test", "vp test --typecheck.only"],
         dependsOn: ["build", "@openapi-content-mapper/fetch#build"],

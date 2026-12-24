@@ -18,5 +18,20 @@ pub fn build(b: *std.Build) void {
     core.root_module.addAnonymousImport("scanner", .{ .root_source_file = b.path("src/scan.zig") });
     core.entry = .disabled;
     core.rdynamic = true;
-    b.installArtifact(core);
+    if (b.option(bool, "wasm-opt", "Optimize the packaged Wasm with Binaryen") orelse false) {
+        const opt = b.addSystemCommand(&.{"wasm-opt"});
+        opt.addFileArg(core.getEmittedBin());
+        opt.addArgs(&.{
+            "-O3",
+            "--enable-simd",
+            "--enable-sign-ext",
+            "--enable-bulk-memory",
+            "--enable-nontrapping-float-to-int",
+            "-o",
+        });
+        const wasm = opt.addOutputFileArg("core.wasm");
+        b.getInstallStep().dependOn(&b.addInstallBinFile(wasm, "core.wasm").step);
+    } else {
+        b.installArtifact(core);
+    }
 }
